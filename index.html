@@ -1,0 +1,3153 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Udhaar Khata - ادھار کھاتہ</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Nastaliq Urdu / Noto Sans Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            khataPurple: '#6A1B9A',
+            khataPurpleDark: '#4A148C',
+            khataMagenta: '#D81B60',
+            khataGotRed: '#E53935',
+            khataGaveGreen: '#2E7D32',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Arabic', 'sans-serif'],
+            urdu: ['Noto Sans Arabic', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Typography & Font Size Scaling */
+    :root {
+      --base-scale: 1;
+    }
+    html {
+      font-size: calc(16px * var(--base-scale));
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans Arabic', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [dir="rtl"] body {
+      font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
+    }
+
+    /* Reference Image Header Gradient */
+    .header-gradient {
+      background: linear-gradient(135deg, #D81B60 0%, #9C27B0 50%, #6A1B9A 100%);
+    }
+    .dark .header-gradient {
+      background: linear-gradient(135deg, #880E4F 0%, #4A148C 60%, #311B92 100%);
+    }
+
+    /* Hide scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Sync pulse animation */
+    @keyframes syncSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .animate-sync {
+      animation: syncSpin 1s linear infinite;
+    }
+
+    /* Print Styles for Reports */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-report-area, #printable-report-area * {
+        visibility: visible;
+      }
+      #printable-report-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 20px;
+        z-index: 99999;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-200 dark:bg-gray-950 text-gray-800 dark:text-gray-100 min-h-screen flex justify-center items-start sm:py-4 transition-colors duration-200">
+
+  <!-- Main Mobile Frame Container -->
+  <div id="app-shell" class="w-full max-w-[440px] min-h-screen sm:min-h-[840px] sm:h-[860px] sm:rounded-[34px] sm:shadow-2xl sm:border-[6px] sm:border-gray-800 bg-[#F5F6FA] dark:bg-gray-900 flex flex-col relative overflow-hidden">
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden transition-all duration-300">
+      <div id="toast-content" class="bg-gray-900 text-white dark:bg-white dark:text-gray-900 px-4 py-2.5 rounded-full shadow-xl text-sm font-medium flex items-center gap-2">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-green-400"></i>
+        <span id="toast-text">Saved!</span>
+      </div>
+    </div>
+
+    <!-- ==================== 1. LOGIN SCREEN ==================== -->
+    <div id="login-screen" class="hidden absolute inset-0 z-50 bg-white dark:bg-gray-900 flex flex-col justify-between p-6 overflow-y-auto">
+      <div class="pt-6">
+        <div class="flex justify-between items-center mb-8">
+          <div class="w-14 h-14 rounded-2xl header-gradient flex items-center justify-center text-white text-2xl shadow-lg">
+            <i class="fa-solid fa-book-open"></i>
+          </div>
+          <button onclick="toggleLanguage()" class="px-3.5 py-1.5 rounded-full border border-purple-200 dark:border-gray-700 text-purple-700 dark:text-purple-300 text-sm font-semibold">
+            <span data-i18n="langToggleBtn">اردو / English</span>
+          </button>
+        </div>
+
+        <h1 class="text-2xl font-extrabold text-gray-900 dark:text-white mb-1" data-i18n="loginTitle">Digital Udhaar Khata</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6" data-i18n="loginSubtitle">Sign in with Email and Password to sync across devices</p>
+
+        <form id="login-form" onsubmit="loginWithEmail(event, false)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1" data-i18n="emailLabel">Email Address</label>
+            <input id="login-email" type="email" required autocomplete="username" placeholder="you@example.com"
+              class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-purple-600 outline-none font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1" data-i18n="password">Password</label>
+            <input id="login-password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"
+              class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-purple-600 outline-none font-medium" />
+          </div>
+          <button id="email-login-btn" type="submit" class="w-full py-3.5 rounded-xl bg-khataPurple hover:bg-khataPurpleDark text-white font-bold shadow-lg shadow-purple-500/30 transition active:scale-[0.98]" data-i18n="loginBtn">Login</button>
+          <button type="button" onclick="loginWithEmail(null, true)" class="w-full py-3 rounded-xl border border-purple-300 text-khataPurple dark:text-purple-300 font-bold" data-i18n="createAccountBtn">Create New Account</button>
+          <button type="button" onclick="resetEmailPassword()" class="w-full py-2 text-sm text-gray-500 underline" data-i18n="forgotPassword">Forgot Password?</button>
+        </form>
+
+        <div class="mt-4">
+          <button onclick="quickDemoLogin()" class="w-full py-3 rounded-xl bg-purple-50 dark:bg-gray-800 text-khataPurple dark:text-purple-300 font-semibold border border-purple-200 dark:border-gray-700 transition active:scale-[0.98]" data-i18n="demoLoginBtn">
+            ⚡ Instant Demo Login (Pre-filled Khata)
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center text-xs text-gray-400 pt-6">
+        <p data-i18n="multiDeviceNote">Offline data storage • Cloud setup required for multi-device sync</p>
+      </div>
+    </div>
+
+    <!-- ==================== 2. APP LOCK PIN SCREEN ==================== -->
+    <div id="applock-screen" class="hidden absolute inset-0 z-50 header-gradient text-white flex flex-col items-center justify-center p-6">
+      <div class="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-3xl mb-4">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h2 class="text-xl font-bold mb-1" data-i18n="appLocked">Khata App Locked</h2>
+      <p class="text-sm text-white/80 mb-6" data-i18n="enterPin">Enter 4-Digit PIN to Unlock</p>
+
+      <!-- PIN Dots -->
+      <div class="flex gap-4 mb-8" id="pin-dots">
+        <span class="w-4 h-4 rounded-full border-2 border-white bg-transparent transition-all"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-white bg-transparent transition-all"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-white bg-transparent transition-all"></span>
+        <span class="w-4 h-4 rounded-full border-2 border-white bg-transparent transition-all"></span>
+      </div>
+
+      <!-- Numeric Keypad -->
+      <div class="grid grid-cols-3 gap-4 w-full max-w-[260px]">
+        <button onclick="enterPinDigit('1')" class="h-14 rounded-2xl bg-white/15 hover:bg-white/25 text-xl font-bold active:scale-95 transition">1</button>
+        <button onclick="enterPinDigit('2')" class="h-14 rounded-2xl bg-white/15 hover:bg-white/25 text-xl font-bold active:scale-95 transition">2</button>
+        <button onclick="enterPinDigit('3')" class="h-14 rounded-2xl bg-white/15 hover:bg-white/25 text-xl font-bold active:scale-95 transition">3</button>
+        <button onclick="enterPinDigit('4')" class="h-14 rounded-2xl bg-white/15 hover:bg-white/25 text-xl font-bold active:scale-95 transition">4</button>
+        <button onclick="enterPinDigit('5')" class="h-14 rounded-2xl bg-white/15 hover:bg-white/25 text-xl font-bold active:scale-95 transition">5</button>
+        <button onclick="enterPinDigit('6')" class="h-14 rounded-2xl bg-white/15 hover:bg-white/25 text-xl font-bold active:scale-95 transition">6</button>
+        <button onclick="enterPinDigit('7')" class="h-14 rounded-2xl bg-white/15 hover:bg-white/25 text-xl font-bold active:scale-95 transition">7</button>
+        <button onclick="enterPinDigit('8')" class="h-14 rounded-2xl bg-white/15 hover:bg-white/25 text-xl font-bold active:scale-95 transition">8</button>
+        <button onclick="enterPinDigit('9')" class="h-14 rounded-2xl bg-white/15 hover:bg-white/25 text-xl font-bold active:scale-95 transition">9</button>
+        <button onclick="clearPinInput()" class="h-14 rounded-2xl bg-white/10 text-sm font-semibold active:scale-95 transition">CLR</button>
+        <button onclick="enterPinDigit('0')" class="h-14 rounded-2xl bg-white/15 hover:bg-white/25 text-xl font-bold active:scale-95 transition">0</button>
+        <button onclick="backspacePin()" class="h-14 rounded-2xl bg-white/10 text-lg active:scale-95 transition"><i class="fa-solid fa-delete-left"></i></button>
+      </div>
+      <p id="pin-hint" class="text-xs text-white/70 mt-6"></p>
+    </div>
+
+    <!-- ==================== 3. TOP CURVED HEADER (Matches Screenshot) ==================== -->
+    <header class="header-gradient text-white pt-4 pb-6 px-4 rounded-b-[28px] shadow-md shrink-0 z-20">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Left: Shop Avatar + Business Switcher -->
+        <div onclick="openModal('business-modal')" class="flex items-center gap-3 cursor-pointer group flex-1 min-w-0">
+          <div class="w-11 h-11 rounded-full bg-white/20 border-2 border-white/80 overflow-hidden flex items-center justify-center shrink-0 shadow">
+            <img id="header-shop-avatar" src="https://placehold.co/100x100/6A1B9A/FFFFFF?text=MS" alt="Shop" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/100x100/6A1B9A/FFFFFF?text=Shop'" />
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 id="header-shop-name" class="font-bold text-lg leading-tight truncate">My Shop</h1>
+              <i class="fa-solid fa-chevron-down text-xs opacity-90 group-hover:translate-y-0.5 transition-transform"></i>
+            </div>
+            <p class="text-[11px] text-white/85 truncate" data-i18n="tapToSwitch">Tap to Switch Business</p>
+          </div>
+        </div>
+
+        <!-- Right: Language Pill, Cloud Sync Status, Dark/Light Moon Icon -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Quick Urdu/English Switcher -->
+          <button onclick="toggleLanguage()" title="Switch Language" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-xs font-bold tracking-wide backdrop-blur-sm transition">
+            <span id="header-lang-label">اردو</span>
+          </button>
+
+          <!-- Cloud Sync Icon (Online / Offline Toggle) -->
+          <button onclick="toggleOnlineStatus()" id="sync-status-btn" title="Cloud Sync Status (Tap to test Offline/Online)" class="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/15 transition">
+            <i id="sync-cloud-icon" class="fa-solid fa-cloud text-[#69F0AE] text-xl drop-shadow"></i>
+            <span id="offline-badge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber-500 text-[9px] font-bold text-white flex items-center justify-center border border-white">0</span>
+          </button>
+
+          <!-- Account Login / Logout -->
+          <button onclick="toggleAccountSession()" id="header-account-btn" title="Login / Logout" class="px-2.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-bold flex items-center gap-1.5 transition">
+            <i id="header-account-icon" class="fa-solid fa-right-to-bracket"></i>
+            <span id="header-account-label">Login</span>
+          </button>
+
+          <!-- Moon / Sun Dark Mode Toggle -->
+          <button onclick="toggleDarkMode()" title="Dark / Light Mode" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/15 transition">
+            <i id="theme-icon" class="fa-solid fa-moon text-white text-xl"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 4. MAIN SCROLLABLE VIEWPORT ==================== -->
+    <main class="flex-1 overflow-y-auto no-scrollbar pb-24">
+
+      <!-- TAB 1: PARTIES (HOME SCREEN - MATCHES SCREENSHOT) -->
+      <section id="view-parties" class="px-3.5 pt-3 space-y-3">
+
+        <!-- Offline Warning Bar (Shown when offline mode is active) -->
+        <div id="offline-banner" class="hidden bg-amber-100 dark:bg-amber-900/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 px-3 py-2 rounded-xl text-xs flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-wifi text-amber-600"></i>
+            <span data-i18n="offlineBannerText">Offline Mode: Entries are saved on this device. Cloud setup is required to sync.</span>
+          </div>
+          <button onclick="toggleOnlineStatus()" class="underline font-bold" data-i18n="goOnline">Go Online</button>
+        </div>
+
+        <!-- Floating GOT (+) / GAVE (-) Summary Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/80 py-3.5 px-2 grid grid-cols-2 divide-x rtl:divide-x-reverse divide-gray-200 dark:divide-gray-700">
+          <div class="text-center px-2">
+            <p class="text-[11px] font-bold tracking-wider text-khataGotRed uppercase mb-0.5" data-i18n="gotPlus">GOT (+)</p>
+            <p id="total-got-display" class="text-lg font-extrabold text-khataGotRed">PKR 200</p>
+          </div>
+          <div class="text-center px-2">
+            <p class="text-[11px] font-bold tracking-wider text-khataGaveGreen uppercase mb-0.5" data-i18n="gaveMinus">GAVE (-)</p>
+            <p id="total-gave-display" class="text-lg font-extrabold text-khataGaveGreen">PKR 0</p>
+          </div>
+        </div>
+
+        <!-- View Total Customer Report Bar -->
+        <button onclick="openReportsModal()" class="w-full bg-[#EDE7F6] dark:bg-purple-950/50 hover:bg-[#E1D5F5] dark:hover:bg-purple-900/50 text-[#5E35B1] dark:text-purple-300 py-2.5 px-4 rounded-xl flex items-center justify-between transition shadow-xs border border-purple-200/60 dark:border-purple-800/50">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded bg-white dark:bg-purple-900 flex items-center justify-center text-khataPurple dark:text-purple-300 shadow-2xs">
+              <i class="fa-solid fa-chart-column text-xs"></i>
+            </span>
+            <span class="text-sm font-semibold" data-i18n="viewTotalReport">View Total Customer Report</span>
+          </div>
+          <i class="fa-solid fa-chevron-right rtl:rotate-180 text-xs"></i>
+        </button>
+
+        <!-- Segmented Toggle (Customers / Suppliers) + Search + Filter -->
+        <div class="flex items-center gap-2 pt-0.5">
+          <!-- Customers / Suppliers Pill Toggle -->
+          <div class="bg-white dark:bg-gray-800 p-1 rounded-xl shadow-2xs border border-gray-200/80 dark:border-gray-700 flex shrink-0">
+            <button id="tab-customers-btn" onclick="switchPartyType('customer')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-khataPurple text-white shadow-xs transition">
+              <span data-i18n="customers">Customers</span>
+            </button>
+            <button id="tab-suppliers-btn" onclick="switchPartyType('supplier')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+              <span data-i18n="suppliers">Suppliers</span>
+            </button>
+          </div>
+
+          <!-- Search Box -->
+          <div class="relative flex-1 min-w-0">
+            <span class="absolute inset-y-0 start-0 flex items-center ps-2.5 text-gray-400 pointer-events-none">
+              <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            </span>
+            <input id="party-search-input" type="text" oninput="renderPartyList()" placeholder="Search..." data-i18n-placeholder="searchPlaceholder"
+              class="w-full ps-8 pe-2 py-2 rounded-xl bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 text-xs font-medium focus:ring-2 focus:ring-purple-500 outline-none" />
+          </div>
+
+          <!-- Filter / Sort Button -->
+          <button onclick="cycleSortOrder()" id="sort-btn" title="Sort: Most Recent, Highest Amount, By Name A-Z" aria-label="Change customer sort order" class="w-9 h-9 rounded-xl bg-white dark:bg-gray-800 border border-gray-200/80 dark:border-gray-700 flex items-center justify-center text-khataPurple dark:text-purple-300 shrink-0 shadow-2xs active:scale-95 transition">
+            <i class="fa-solid fa-bars-staggered text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Always-visible customer actions -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openAddPartyModal()" class="py-3 px-2 rounded-xl bg-purple-100 dark:bg-purple-950/50 text-khataPurple dark:text-purple-200 border border-purple-200 dark:border-purple-800 font-extrabold text-xs flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-user-plus"></i> نیا کسٹمر شامل کریں
+          </button>
+          <button type="button" onclick="openPdfImportModal()" class="py-3 px-2 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 font-extrabold text-xs flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-file-import"></i> مکمل PDF Import
+          </button>
+        </div>
+
+        <!-- Customer Count Badge & Sort Status -->
+        <div class="flex items-center justify-between px-1 text-xs text-gray-500 dark:text-gray-400">
+          <div class="flex items-center gap-1.5 font-semibold">
+            <i class="fa-solid fa-users text-khataPurple dark:text-purple-400"></i>
+            <span id="party-count-label">Total Customers: 4</span>
+          </div>
+          <span id="sort-status-label" class="text-[11px] bg-gray-200/70 dark:bg-gray-800 px-2 py-0.5 rounded-md">All</span>
+        </div>
+
+        <!-- Customer / Supplier Cards List -->
+        <div id="party-list-container" class="space-y-2.5 pb-4">
+          <!-- Dynamically populated cards -->
+        </div>
+
+      </section>
+
+      <!-- TAB: CALENDAR (Monthly view of dated transactions) -->
+      <section id="view-calendar" class="hidden px-3.5 pt-3 space-y-3">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-3.5 shadow-sm border border-gray-100 dark:border-gray-700">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <button onclick="changeCalendarMonth(-1)" class="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-700 text-khataPurple" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="text-center flex-1">
+              <h2 id="calendar-month-title" class="font-extrabold text-base">Month Year</h2>
+              <button onclick="goCalendarToday()" class="text-[11px] text-khataPurple dark:text-purple-300 font-bold" data-i18n="calendarToday">Today</button>
+            </div>
+            <button onclick="changeCalendarMonth(1)" class="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-700 text-khataPurple" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+          <div id="calendar-weekdays" class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-gray-400 mb-1"></div>
+          <div id="calendar-days" class="grid grid-cols-7 gap-1"></div>
+          <div class="flex items-center gap-3 mt-3 text-[10px] text-gray-500 dark:text-gray-400">
+            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-khataPurple"></i><span data-i18n="calendarHasEntries">Days with entries</span></span>
+            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-full bg-green-500"></i><span data-i18n="calendarSelected">Selected day</span></span>
+          </div>
+        </div>
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-3.5 shadow-sm border border-gray-100 dark:border-gray-700">
+          <div class="flex items-center justify-between mb-2">
+            <h3 id="calendar-selected-title" class="font-bold text-sm">Selected date</h3>
+            <span id="calendar-entry-count" class="text-[10px] text-gray-400"></span>
+          </div>
+          <div id="calendar-entry-list" class="space-y-2">
+            <p class="text-xs text-gray-400 text-center py-5">No entries for this date.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CASHBOOK & CALCULATOR -->
+      <section id="view-cashbook" class="hidden px-3.5 pt-3 space-y-3">
+        <!-- Cashbook Summary -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-bold text-base" data-i18n="dailyCashbook">Daily Cashbook (نقد کھاتہ)</h2>
+            <span id="cashbook-date" class="text-xs text-gray-400">Today</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-green-50 dark:bg-green-950/40 p-2.5 rounded-xl">
+              <p class="text-[11px] text-green-700 dark:text-green-400 font-semibold" data-i18n="cashIn">Cash In (+)</p>
+              <p id="cb-cash-in" class="font-extrabold text-sm text-green-700 dark:text-green-300 mt-0.5">PKR 0</p>
+            </div>
+            <div class="bg-red-50 dark:bg-red-950/40 p-2.5 rounded-xl">
+              <p class="text-[11px] text-red-700 dark:text-red-400 font-semibold" data-i18n="cashOut">Cash Out (-)</p>
+              <p id="cb-cash-out" class="font-extrabold text-sm text-red-700 dark:text-red-300 mt-0.5">PKR 0</p>
+            </div>
+            <div class="bg-purple-50 dark:bg-purple-950/40 p-2.5 rounded-xl">
+              <p class="text-[11px] text-purple-700 dark:text-purple-300 font-semibold" data-i18n="netCash">Cash in Hand</p>
+              <p id="cb-net-cash" class="font-extrabold text-sm text-khataPurple dark:text-purple-200 mt-0.5">PKR 0</p>
+            </div>
+          </div>
+
+          <!-- Cash In / Out Quick Buttons -->
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
+            <button onclick="openCashEntryModal('in')" class="py-2.5 rounded-xl bg-khataGaveGreen hover:bg-green-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-plus"></i> <span data-i18n="addCashIn">Cash In (آمدن)</span>
+            </button>
+            <button onclick="openCashEntryModal('out')" class="py-2.5 rounded-xl bg-khataGotRed hover:bg-red-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-minus"></i> <span data-i18n="addCashOut">Cash Out (خرچ)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Built-in Shopkeeper Calculator -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-bold text-sm flex items-center gap-2">
+              <i class="fa-solid fa-calculator text-khataPurple"></i>
+              <span data-i18n="calculatorTitle">Shop Calculator (کیلکولیٹر)</span>
+            </h3>
+            <button onclick="copyCalcResult()" class="text-xs text-khataPurple dark:text-purple-300 font-semibold hover:underline" data-i18n="copyResult">Copy</button>
+          </div>
+          <div class="bg-gray-100 dark:bg-gray-900 rounded-xl p-3 mb-3 text-right">
+            <div id="calc-history" class="text-xs text-gray-400 h-4 overflow-hidden">0</div>
+            <div id="calc-display" class="text-2xl font-extrabold text-gray-900 dark:text-white truncate">0</div>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-base font-bold">
+            <button onclick="calcInput('C')" class="py-2.5 rounded-xl bg-red-100 dark:bg-red-950/60 text-red-600">C</button>
+            <button onclick="calcInput('DEL')" class="py-2.5 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200"><i class="fa-solid fa-delete-left"></i></button>
+            <button onclick="calcInput('%')" class="py-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-khataPurple dark:text-purple-300">%</button>
+            <button onclick="calcInput('/')" class="py-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-khataPurple dark:text-purple-300">÷</button>
+
+            <button onclick="calcInput('7')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">7</button>
+            <button onclick="calcInput('8')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">8</button>
+            <button onclick="calcInput('9')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">9</button>
+            <button onclick="calcInput('*')" class="py-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-khataPurple dark:text-purple-300">×</button>
+
+            <button onclick="calcInput('4')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">4</button>
+            <button onclick="calcInput('5')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">5</button>
+            <button onclick="calcInput('6')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">6</button>
+            <button onclick="calcInput('-')" class="py-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-khataPurple dark:text-purple-300">−</button>
+
+            <button onclick="calcInput('1')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">1</button>
+            <button onclick="calcInput('2')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">2</button>
+            <button onclick="calcInput('3')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">3</button>
+            <button onclick="calcInput('+')" class="py-2.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-khataPurple dark:text-purple-300">+</button>
+
+            <button onclick="calcInput('00')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">00</button>
+            <button onclick="calcInput('0')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">0</button>
+            <button onclick="calcInput('.')" class="py-2.5 rounded-xl bg-gray-50 dark:bg-gray-700/60">.</button>
+            <button onclick="calcInput('=')" class="py-2.5 rounded-xl bg-khataPurple text-white">=</button>
+          </div>
+        </div>
+
+        <!-- Recent Cashbook Entries -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+          <h3 class="font-bold text-sm mb-2" data-i18n="recentCashEntries">Recent Cash Entries</h3>
+          <div id="cashbook-list" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MORE / SETTINGS -->
+      <section id="view-more" class="hidden px-3.5 pt-3 space-y-3">
+
+        <!-- Shop Profile Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <img id="settings-shop-avatar" src="https://placehold.co/100x100/6A1B9A/FFFFFF?text=MS" class="w-12 h-12 rounded-full object-cover border-2 border-purple-200" alt="Shop">
+            <div>
+              <h3 id="settings-shop-name" class="font-bold text-base">My Shop</h3>
+              <p id="settings-shop-phone" class="text-xs text-gray-500 dark:text-gray-400">03001234567</p>
+            </div>
+          </div>
+          <button onclick="openModal('shop-profile-modal')" class="px-3 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-khataPurple dark:text-purple-300 text-xs font-bold" data-i18n="editProfile">
+            Edit Profile
+          </button>
+        </div>
+
+        <!-- Accessibility & Appearance -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 space-y-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400" data-i18n="displaySettings">Language, Theme & Font Size</h4>
+
+          <!-- Language Switch -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-khataPurple flex items-center justify-center"><i class="fa-solid fa-language"></i></div>
+              <div>
+                <p class="text-sm font-semibold" data-i18n="languageLabel">Language / زبان</p>
+                <p class="text-xs text-gray-400">English / اردو</p>
+              </div>
+            </div>
+            <button onclick="toggleLanguage()" class="px-3.5 py-1.5 rounded-xl bg-khataPurple text-white text-xs font-bold" id="settings-lang-btn">
+              Switch to اردو
+            </button>
+          </div>
+
+          <!-- Font Size Selector (Easy & Large Font Size) -->
+          <div>
+            <div class="flex items-center gap-3 mb-2">
+              <div class="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-text-height"></i></div>
+              <div>
+                <p class="text-sm font-semibold" data-i18n="fontSizeLabel">Easy & Large Font Size</p>
+                <p class="text-xs text-gray-400" data-i18n="fontSizeSub">Adjust text size for easy reading</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setFontScale(1)" id="font-btn-1" class="py-2 rounded-xl border text-xs font-bold transition">Normal</button>
+              <button onclick="setFontScale(1.12)" id="font-btn-1.12" class="py-2 rounded-xl border text-sm font-bold transition">Large (بڑا)</button>
+              <button onclick="setFontScale(1.24)" id="font-btn-1.24" class="py-2 rounded-xl border text-base font-bold transition">XL (بہت بڑا)</button>
+            </div>
+          </div>
+
+          <!-- Dark Mode -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-yellow-300 flex items-center justify-center"><i class="fa-solid fa-circle-half-stroke"></i></div>
+              <div>
+                <p class="text-sm font-semibold" data-i18n="darkModeLabel">Dark / Light Mode</p>
+              </div>
+            </div>
+            <button onclick="toggleDarkMode()" class="px-3.5 py-1.5 rounded-xl border border-gray-200 dark:border-gray-700 text-xs font-bold" data-i18n="toggleThemeBtn">
+              Toggle Theme
+            </button>
+          </div>
+        </div>
+
+        <!-- Security, Multi-Device & Backup -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 space-y-3.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400" data-i18n="securityBackup">Security, Sync & Backup</h4>
+
+          <!-- App Lock -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-lock"></i></div>
+              <div>
+                <p class="text-sm font-semibold" data-i18n="appLockLabel">App Lock (4-Digit PIN)</p>
+                <p id="applock-status-text" class="text-xs text-gray-400">Disabled</p>
+              </div>
+            </div>
+            <button onclick="openModal('applock-setup-modal')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold" data-i18n="configurePin">
+              Setup PIN
+            </button>
+          </div>
+
+          <!-- Multi-Device Sync Info -->
+          <div onclick="openModal('multidevice-modal')" class="flex items-center justify-between cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/40 p-1.5 -mx-1.5 rounded-xl transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-green-100 dark:bg-green-950/60 text-green-600 flex items-center justify-center"><i class="fa-solid fa-mobile-screen-button"></i></div>
+              <div>
+                <p class="text-sm font-semibold" data-i18n="multiDeviceTitle">Multi-Device Sync</p>
+                <p class="text-xs text-green-600 dark:text-green-400" data-i18n="multiDeviceActive">Active on 2 Mobiles • Cloud Synced</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right rtl:rotate-180 text-xs text-gray-400"></i>
+          </div>
+
+          <!-- Multiple Ledgers / Businesses -->
+          <div onclick="openModal('business-modal')" class="flex items-center justify-between cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700/40 p-1.5 -mx-1.5 rounded-xl transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-khataPurple flex items-center justify-center"><i class="fa-solid fa-store"></i></div>
+              <div>
+                <p class="text-sm font-semibold" data-i18n="manageKhatas">Manage Multiple Khatas</p>
+                <p id="khata-count-sub" class="text-xs text-gray-400">Switch or create new business ledger</p>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right rtl:rotate-180 text-xs text-gray-400"></i>
+          </div>
+
+          <!-- Data Backup & Export -->
+          <div class="pt-1 border-t border-gray-100 dark:border-gray-700 grid grid-cols-2 gap-2">
+            <button onclick="exportFullBackup()" class="py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-download"></i> <span data-i18n="backupExport">Backup / Export</span>
+            </button>
+            <label class="py-2.5 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-upload"></i> <span data-i18n="restoreBackup">Restore File</span>
+              <input type="file" accept=".json" onchange="importBackupFile(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Change Login Password -->
+        <button onclick="openPasswordChange()" class="w-full py-3 rounded-2xl bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 font-bold text-sm border border-blue-200 dark:border-blue-900 flex items-center justify-center gap-2 mb-2">
+          <i class="fa-solid fa-key"></i>
+          <span data-i18n="changePassword">Change Login Password</span>
+        </button>
+
+        <!-- Logout Button -->
+        <button onclick="logoutUser()" class="w-full py-3 rounded-2xl bg-red-50 dark:bg-red-950/40 text-red-600 font-bold text-sm border border-red-200 dark:border-red-900 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span data-i18n="logoutBtn">Logout Account</span>
+        </button>
+
+      </section>
+    </main>
+
+    <!-- ==================== 5. FLOATING ACTION BUTTON (+ Add Customer) ==================== -->
+    <button id="fab-add-party" onclick="openAddPartyModal()" class="absolute bottom-20 end-4 z-30 bg-khataPurple hover:bg-khataPurpleDark text-white px-5 py-3.5 rounded-full shadow-lg shadow-purple-600/35 flex items-center gap-2.5 font-bold text-sm transition active:scale-95">
+      <i class="fa-solid fa-user-plus text-base"></i>
+      <span id="fab-add-label" data-i18n="addCustomerBtn">Add Customer</span>
+    </button>
+
+    <!-- ==================== 6. BOTTOM NAVIGATION BAR (Matches Screenshot) ==================== -->
+    <nav class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-6 py-2 flex items-center justify-between shrink-0 z-30">
+      <button onclick="switchMainTab('parties')" id="nav-parties" class="flex flex-col items-center gap-0.5 text-khataPurple dark:text-purple-400 font-bold">
+        <i class="fa-solid fa-user-group text-lg"></i>
+        <span class="text-[11px]" data-i18n="navParties">Parties</span>
+      </button>
+
+      <button onclick="switchMainTab('cashbook')" id="nav-cashbook" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 font-medium">
+        <i class="fa-solid fa-book-bookmark text-lg"></i>
+        <span class="text-[11px]" data-i18n="navCashbook">Cashbook</span>
+      </button>
+
+      <button onclick="switchMainTab('calendar')" id="nav-calendar" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 font-medium">
+        <i class="fa-solid fa-calendar-days text-lg"></i>
+        <span class="text-[11px]" data-i18n="navCalendar">Calendar</span>
+      </button>
+
+      <button onclick="switchMainTab('more')" id="nav-more" class="flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 font-medium">
+        <i class="fa-solid fa-gear text-lg"></i>
+        <span class="text-[11px]" data-i18n="navMore">More</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================================= -->
+    <!-- ==================== MODALS & FULL-SCREEN DRAWERS ======================= -->
+    <!-- ========================================================================= -->
+
+    <!-- MODAL PDF IMPORT: FULL PDF CUSTOMER LEDGERS -->
+    <div id="pdf-import-modal" class="hidden fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="bg-white dark:bg-gray-800 w-full max-h-[90%] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-lg">مکمل PDF سے تمام کھاتے درآمد کریں</h3>
+          <button onclick="closeModal('pdf-import-modal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 p-3 text-xs text-blue-800 dark:text-blue-200">
+          PDF رپورٹ منتخب کریں۔ ایپ مختلف PDF جدولوں میں تاریخ، کسٹمر کا نام، موبائل نمبر اور رقم کے کالم پہچاننے کی کوشش کرے گی۔ پہلے سے موجود کسٹمرز میں اندراج شامل ہوگا اور دہرے اندراج چھوڑ دیے جائیں گے۔ اسکین شدہ تصویر والی PDF کے لیے OCR درکار ہو سکتا ہے۔
+        </div>
+        <input id="full-pdf-file" type="file" accept="application/pdf,.pdf" class="block w-full text-sm text-gray-700 dark:text-gray-200 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-purple-100 file:text-purple-800" onchange="handleFullPdfSelection(event)" />
+        <div id="pdf-import-status" class="text-xs text-gray-600 dark:text-gray-300" aria-live="polite">ابھی PDF منتخب نہیں کی گئی۔</div>
+        <div id="pdf-import-preview" class="overflow-y-auto flex-1 space-y-1 text-xs"></div>
+        <button id="pdf-import-confirm" onclick="importFullPdfCustomers()" disabled class="w-full py-3.5 rounded-xl bg-khataPurple text-white font-bold shadow-lg opacity-50">تمام کھاتے شامل کریں</button>
+      </div>
+    </div>
+
+    <!-- MODAL A: CUSTOMER LEDGER DETAIL VIEW (Transactions, WhatsApp/SMS, You Gave / You Got) -->
+    <div id="party-detail-modal" class="hidden fixed inset-0 z-[100] w-screen h-[100dvh] min-h-0 overflow-hidden bg-[#F5F6FA] dark:bg-gray-900 flex flex-col">
+      <!-- Top Bar -->
+      <div class="header-gradient text-white p-4 flex items-center justify-between shadow shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="closeModal('party-detail-modal')" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+            <i class="fa-solid fa-arrow-left rtl:rotate-180"></i>
+          </button>
+          <div id="detail-avatar" class="w-10 h-10 rounded-full bg-orange-500 text-white font-bold flex items-center justify-center shrink-0">M</div>
+          <div class="min-w-0">
+            <h2 id="detail-name" class="font-bold text-base truncate">muhib</h2>
+            <p id="detail-phone" class="text-xs text-white/80">03499874899</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="sendWhatsAppReminder()" title="WhatsApp Reminder" class="w-9 h-9 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+          </button>
+          <button onclick="sendSmsReminder()" title="SMS Reminder" class="w-9 h-9 rounded-full bg-blue-500 text-white flex items-center justify-center shadow">
+            <i class="fa-solid fa-comment-sms text-sm"></i>
+          </button>
+          <button onclick="openEditPartyModal()" title="Edit Customer" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center">
+            <i class="fa-solid fa-pen text-xs"></i>
+          </button>
+          <button onclick="deleteCurrentParty()" title="Delete Party" class="w-9 h-9 rounded-full bg-white/15 hover:bg-red-600 text-white flex items-center justify-center">
+            <i class="fa-solid fa-trash text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Balance Banner -->
+      <div class="bg-white dark:bg-gray-800 px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between shrink-0">
+        <span class="text-xs font-semibold text-gray-500 dark:text-gray-400" data-i18n="netBalanceLabel">Net Balance</span>
+        <div class="text-right">
+          <span id="detail-balance-amount" class="text-lg font-extrabold text-khataGotRed">PKR 100</span>
+          <span id="detail-balance-type" class="text-xs font-bold ms-1 px-2 py-0.5 rounded bg-red-100 text-red-700">GOT</span>
+        </div>
+      </div>
+
+      <!-- WhatsApp / SMS Quick Action Strip -->
+      <div class="bg-purple-50 dark:bg-purple-950/30 px-4 py-2 flex items-center justify-between text-xs border-b border-purple-100 dark:border-purple-900/50 shrink-0">
+        <span class="text-purple-800 dark:text-purple-300 font-medium" data-i18n="sendReminderPrompt">Send Khata statement or reminder:</span>
+        <div class="flex gap-2">
+          <button onclick="sendWhatsAppReminder()" class="px-2.5 py-1 rounded-lg bg-[#25D366] text-white font-bold flex items-center gap-1">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+          </button>
+          <button onclick="sendSmsReminder()" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold flex items-center gap-1">
+            <i class="fa-solid fa-message"></i> SMS
+          </button>
+        </div>
+      </div>
+
+      <!-- Transactions History List -->
+      <div id="detail-transactions-list" class="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-2.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Bottom Action Buttons: YOU GAVE / YOU GOT -->
+      <div class="shrink-0 sticky bottom-0 bg-white dark:bg-gray-800 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-gray-200 dark:border-gray-700 space-y-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.08)]">
+        <div class="grid grid-cols-2 gap-3">
+        <button onclick="openTransactionEntryModal('gave')" class="py-3.5 rounded-xl bg-khataGaveGreen hover:bg-green-800 text-white font-extrabold text-sm shadow flex items-center justify-center gap-2">
+          <i class="fa-solid fa-arrow-up"></i>
+          <span data-i18n="youGaveBtn">YOU GAVE (دیا)</span>
+        </button>
+        <button onclick="openTransactionEntryModal('got')" class="py-3.5 rounded-xl bg-khataGotRed hover:bg-red-700 text-white font-extrabold text-sm shadow flex items-center justify-center gap-2">
+          <i class="fa-solid fa-arrow-down"></i>
+          <span data-i18n="youGotBtn">YOU GOT (لیا)</span>
+        </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL B: ADD TRANSACTION ENTRY (With Item Name & Inline Calculator) -->
+    <div id="tx-entry-modal" class="hidden fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="bg-white dark:bg-gray-800 w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="tx-modal-title" class="font-extrabold text-lg text-khataGotRed">You Got (PKR)</h3>
+          <button onclick="closeModal('tx-entry-modal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form onsubmit="saveTransactionEntry(event)" class="space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-gray-500" data-i18n="amountLabel">Amount (PKR)</label>
+            <div class="relative mt-1">
+              <input id="tx-amount-input" type="number" step="any" required placeholder="0"
+                class="w-full text-2xl font-extrabold px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-purple-600 outline-none" />
+              <button type="button" onclick="toggleInlineCalc()" class="absolute end-2 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg bg-purple-100 dark:bg-purple-900 text-khataPurple dark:text-purple-200 text-xs font-bold">
+                <i class="fa-solid fa-calculator"></i> Calc
+              </button>
+            </div>
+          </div>
+
+          <!-- Mini Inline Calculator for Entry -->
+          <div id="inline-calc-box" class="hidden bg-gray-100 dark:bg-gray-900 p-2.5 rounded-xl space-y-2">
+            <div class="flex gap-1.5">
+              <input id="inline-calc-expr" type="text" placeholder="e.g. 250*3 + 100" class="flex-1 px-3 py-1.5 rounded-lg bg-white dark:bg-gray-800 text-sm font-mono border border-gray-200 dark:border-gray-700" />
+              <button type="button" onclick="applyInlineCalc()" class="px-3 py-1.5 rounded-lg bg-khataPurple text-white text-xs font-bold">= Apply</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-gray-500" data-i18n="itemDetailLabel">Item Name / Details (آئٹم کی تفصیل)</label>
+            <input id="tx-item-input" type="text" placeholder="e.g. Sugar 5kg, Flour, Cash..."
+              class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm outline-none" />
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-gray-500" data-i18n="dateLabel">Date</label>
+            <div class="flex gap-2 mt-1">
+              <input id="tx-date-input" type="date" required
+                class="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm outline-none" />
+              <button type="button" onclick="openTransactionDatePicker()" aria-label="Open calendar to choose transaction date"
+                class="shrink-0 px-4 rounded-xl bg-purple-100 dark:bg-purple-900 text-khataPurple dark:text-purple-200 font-bold">
+                <i class="fa-solid fa-calendar-days"></i>
+                <span class="ms-1 text-xs" data-i18n="chooseDate">کیلینڈر</span>
+              </button>
+            </div>
+            <p class="text-[10px] text-gray-400 mt-1" data-i18n="dateEditHint">کیلینڈر سے تاریخ منتخب یا تبدیل کریں۔</p>
+          </div>
+
+          <button type="submit" id="tx-submit-btn" class="w-full py-3.5 rounded-xl bg-khataPurple text-white font-bold shadow-lg" data-i18n="saveEntryBtn">
+            Save Entry
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL C: ADD NEW CUSTOMER / SUPPLIER -->
+    <div id="add-party-modal" class="hidden fixed inset-0 z-[120] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="bg-white dark:bg-gray-800 w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="add-party-modal-title" class="font-extrabold text-lg" data-i18n="addNewCustomer">Add New Customer</h3>
+          <button onclick="closeModal('add-party-modal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form onsubmit="saveNewParty(event)" class="space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-gray-500" data-i18n="partyNameLabel">Customer / Party Name</label>
+            <input id="new-party-name" type="text" required placeholder="Enter name..."
+              class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm font-medium outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-500" data-i18n="mobileNumber">Mobile Number</label>
+            <input id="new-party-phone" type="tel" placeholder="03XXXXXXXXX (اختیاری)"
+              class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm font-medium outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs font-semibold text-gray-500" data-i18n="openingBalance">Opening Balance (Optional)</label>
+              <input id="new-party-opening" type="number" placeholder="0"
+                class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm font-medium outline-none" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-500" data-i18n="balanceType">Type</label>
+              <select id="new-party-opening-type" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm font-medium outline-none">
+                <option value="got">GOT (+)</option>
+                <option value="gave">GAVE (-)</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-khataPurple text-white font-bold shadow-lg" data-i18n="saveCustomerBtn">
+            Save Party
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL D: COMPREHENSIVE REPORTS (Daily, Monthly, Yearly, Top Items, Top Customers, Print/Download) -->
+    <div id="reports-modal" class="hidden absolute inset-0 z-50 bg-[#F5F6FA] dark:bg-gray-900 flex flex-col">
+      <!-- Header -->
+      <div class="header-gradient text-white p-4 flex items-center justify-between shrink-0 no-print">
+        <div class="flex items-center gap-3">
+          <button onclick="closeModal('reports-modal')" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+            <i class="fa-solid fa-arrow-left rtl:rotate-180"></i>
+          </button>
+          <h2 class="font-bold text-base" data-i18n="reportsHeader">Khata Reports & Analytics</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="downloadReportCSV()" class="px-2.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold flex items-center gap-1">
+            <i class="fa-solid fa-file-csv"></i> CSV
+          </button>
+          <button onclick="window.print()" class="px-2.5 py-1.5 rounded-lg bg-white text-khataPurple text-xs font-bold flex items-center gap-1 shadow">
+            <i class="fa-solid fa-print"></i> <span data-i18n="printBtn">Print</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Period Filter Tabs (Daily / Monthly / Yearly / All) -->
+      <div class="bg-white dark:bg-gray-800 px-3.5 py-2.5 border-b border-gray-200 dark:border-gray-700 grid grid-cols-4 gap-1.5 shrink-0 no-print">
+        <button onclick="setReportPeriod('daily')" id="rep-tab-daily" class="py-1.5 rounded-lg text-xs font-bold bg-khataPurple text-white" data-i18n="daily">Daily</button>
+        <button onclick="setReportPeriod('monthly')" id="rep-tab-monthly" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600 dark:text-gray-300" data-i18n="monthly">Monthly</button>
+        <button onclick="setReportPeriod('yearly')" id="rep-tab-yearly" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600 dark:text-gray-300" data-i18n="yearly">Yearly</button>
+        <button onclick="setReportPeriod('all')" id="rep-tab-all" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600 dark:text-gray-300" data-i18n="allTime">All</button>
+      </div>
+
+      <!-- Printable Report Content -->
+      <div id="printable-report-area" class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+        <!-- Shop Title for Print -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-xs border border-gray-100 dark:border-gray-700">
+          <div class="flex justify-between items-center mb-3">
+            <div>
+              <h3 id="rep-shop-title" class="font-extrabold text-base">My Shop - Report</h3>
+              <p id="rep-period-subtitle" class="text-xs text-gray-400">Summary Statement</p>
+            </div>
+            <span id="rep-customer-count-badge" class="px-2.5 py-1 rounded-full bg-purple-100 dark:bg-purple-900/50 text-khataPurple dark:text-purple-300 text-xs font-bold">
+              Customers: 4
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-red-50 dark:bg-red-950/40 p-2.5 rounded-xl">
+              <p class="text-[11px] font-bold text-khataGotRed" data-i18n="gotPlus">GOT (+)</p>
+              <p id="rep-total-got" class="font-extrabold text-sm text-khataGotRed mt-0.5">PKR 0</p>
+            </div>
+            <div class="bg-green-50 dark:bg-green-950/40 p-2.5 rounded-xl">
+              <p class="text-[11px] font-bold text-khataGaveGreen" data-i18n="gaveMinus">GAVE (-)</p>
+              <p id="rep-total-gave" class="font-extrabold text-sm text-khataGaveGreen mt-0.5">PKR 0</p>
+            </div>
+            <div class="bg-purple-50 dark:bg-purple-950/40 p-2.5 rounded-xl">
+              <p class="text-[11px] font-bold text-khataPurple dark:text-purple-300" data-i18n="netBalanceLabel">Net Balance</p>
+              <p id="rep-net-bal" class="font-extrabold text-sm text-khataPurple dark:text-purple-200 mt-0.5">PKR 0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Udhaar Customers -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-xs border border-gray-100 dark:border-gray-700">
+          <h4 class="font-bold text-sm mb-2.5 flex items-center gap-2">
+            <i class="fa-solid fa-crown text-amber-500"></i>
+            <span data-i18n="topUdhaarCustomers">Top Udhaar Customers (ٹاپ ادھار گاہک)</span>
+          </h4>
+          <div id="rep-top-customers" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Top Selling Items -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-xs border border-gray-100 dark:border-gray-700">
+          <h4 class="font-bold text-sm mb-2.5 flex items-center gap-2">
+            <i class="fa-solid fa-fire text-orange-500"></i>
+            <span data-i18n="topSellingItems">Top Selling Items (ٹاپ سیلنگ آئٹمز)</span>
+          </h4>
+          <div id="rep-top-items" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Transaction Log for Period -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-xs border border-gray-100 dark:border-gray-700">
+          <h4 class="font-bold text-sm mb-2.5" data-i18n="statementEntries">Statement Entries</h4>
+          <div id="rep-entries-list" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL E: MULTIPLE BUSINESSES / KHATA SWITCHER -->
+    <div id="business-modal" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="bg-white dark:bg-gray-800 w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85%] flex flex-col">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-lg" data-i18n="switchCreateKhata">Switch or Create Khata</h3>
+          <button onclick="closeModal('business-modal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div id="business-list" class="space-y-2 overflow-y-auto flex-1"></div>
+
+        <form onsubmit="createNewBusiness(event)" class="pt-3 border-t border-gray-200 dark:border-gray-700 flex gap-2">
+          <input id="new-business-name" type="text" required placeholder="New Khata Name (e.g. Wholesale)"
+            class="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm outline-none" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-khataPurple text-white font-bold text-sm">
+            + <span data-i18n="createBtn">Create</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL F: SHOP PROFILE EDITOR -->
+    <div id="shop-profile-modal" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="bg-white dark:bg-gray-800 w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-lg" data-i18n="shopProfileTitle">Shop Profile (دکان کی پروفائل)</h3>
+          <button onclick="closeModal('shop-profile-modal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <form onsubmit="saveShopProfile(event)" class="space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-gray-500" data-i18n="shopNameLabel">Shop Name</label>
+            <input id="prof-shop-name" type="text" required class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-500" data-i18n="ownerNameLabel">Owner Name</label>
+            <input id="prof-owner-name" type="text" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-500" data-i18n="mobileNumber">Mobile Number</label>
+            <input id="prof-shop-phone" type="tel" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-500" data-i18n="addressLabel">Shop Address</label>
+            <input id="prof-shop-address" type="text" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-khataPurple text-white font-bold" data-i18n="saveProfileBtn">Save Profile</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL G: APP LOCK SETUP -->
+    <div id="applock-setup-modal" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-gray-800 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-lg" data-i18n="appLockLabel">App Lock (4-Digit PIN)</h3>
+          <button onclick="closeModal('applock-setup-modal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <p class="text-xs text-gray-500" data-i18n="setPinDesc">Set a 4-digit PIN to protect your Khata. Leave empty to disable.</p>
+        <input id="setup-pin-input" type="password" maxlength="4" pattern="[0-9]*" inputmode="numeric" placeholder="e.g. 1234"
+          class="w-full text-center tracking-[0.5em] text-2xl font-bold py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900" />
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="disableAppLock()" class="py-2.5 rounded-xl bg-gray-200 dark:bg-gray-700 text-xs font-bold" data-i18n="disableBtn">Disable</button>
+          <button onclick="saveAppLockPin()" class="py-2.5 rounded-xl bg-khataPurple text-white text-xs font-bold" data-i18n="enablePinBtn">Save & Lock</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL H: MULTI-DEVICE SYNC STATUS -->
+    <div id="multidevice-modal" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-gray-800 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-lg" data-i18n="multiDeviceTitle">Multi-Device Sync</h3>
+          <button onclick="closeModal('multidevice-modal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <p class="text-xs text-gray-500" data-i18n="multiDeviceExplain">Login with the same email and password on multiple phones to access your Khata live.</p>
+        <div class="space-y-2 text-xs">
+          <div class="p-3 rounded-xl bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-mobile-screen text-green-600 text-base"></i>
+              <div>
+                <p class="font-bold">This Device (Primary)</p>
+                <p class="text-gray-400">This device only</p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-green-600 text-white font-bold text-[10px]">LOCAL</span>
+          </div>
+          <div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-700/40 border border-gray-200 dark:border-gray-700 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-solid fa-mobile-screen text-purple-600 text-base"></i>
+              <div>
+                <p class="font-bold">Shop Counter Mobile #2</p>
+                <p class="text-gray-400">Cloud setup required</p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-purple-100 text-khataPurple font-bold text-[10px]">NOT LINKED</span>
+          </div>
+        </div>
+        <button onclick="triggerManualSync()" class="w-full py-3 rounded-xl bg-khataPurple text-white font-bold text-xs flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate"></i> <span data-i18n="syncNowBtn">Sync All Devices Now</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL I: CASHBOOK ENTRY -->
+    <div id="cash-entry-modal" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+      <div class="bg-white dark:bg-gray-800 w-full rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="cash-modal-title" class="font-extrabold text-lg">Cash In</h3>
+          <button onclick="closeModal('cash-entry-modal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <form onsubmit="saveCashbookEntry(event)" class="space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-gray-500" data-i18n="amountLabel">Amount (PKR)</label>
+            <input id="cb-amount-input" type="number" required placeholder="0" class="w-full mt-1 text-xl font-bold px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-500" data-i18n="itemDetailLabel">Description / Note</label>
+            <input id="cb-note-input" type="text" required placeholder="e.g. Daily Sales, Tea Expense..." class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-khataPurple text-white font-bold" data-i18n="saveEntryBtn">Save Entry</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Change Login Password Modal -->
+  <div id="password-change-modal" class="hidden absolute inset-0 z-[70] bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-extrabold text-lg text-gray-900 dark:text-white" data-i18n="changePassword">Change Login Password</h3>
+        <button onclick="closePasswordChange()" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="changeLoginPassword(event)" class="space-y-3">
+        <div id="current-password-wrap">
+          <label class="block text-xs font-semibold text-gray-500 mb-1" data-i18n="currentPassword">Current Password</label>
+          <input id="current-login-password" type="password" autocomplete="current-password" class="w-full px-3 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1" data-i18n="newPassword">New Password</label>
+          <input id="new-login-password" type="password" minlength="6" required autocomplete="new-password" class="w-full px-3 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1" data-i18n="confirmPassword">Confirm New Password</label>
+          <input id="confirm-login-password" type="password" minlength="6" required autocomplete="new-password" class="w-full px-3 py-3 rounded-xl border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-900" />
+        </div>
+        <p class="text-xs text-gray-500" data-i18n="passwordLocalNote">Your password is securely managed by Firebase Authentication.</p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-khataPurple text-white font-bold" data-i18n="savePassword">Save New Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script>
+    // 1. BILINGUAL DICTIONARY (ENGLISH & URDU)
+    const I18N = {
+      en: {
+        langToggleBtn: "اردو / English",
+        loginTitle: "Digital Udhaar Khata",
+        loginSubtitle: "Sign in with Email and Password to sync across devices",
+        emailLabel: "Email Address",
+        createAccountBtn: "Create New Account",
+        forgotPassword: "Forgot Password?",
+        mobileNumber: "Mobile Number",
+        password: "Password",
+        loginBtn: "Login",
+        demoLoginBtn: "⚡ Instant Demo Login (Pre-filled Khata)",
+        multiDeviceNote: "Offline data storage • Cloud setup required for multi-device sync",
+        appLocked: "Khata App Locked",
+        enterPin: "Enter 4-Digit PIN to Unlock",
+        tapToSwitch: "Tap to Switch Business",
+        offlineBannerText: "Offline Mode: Entries are saved on this device. Cloud setup is required to sync.",
+        goOnline: "Go Online",
+        gotPlus: "GOT (+)",
+        gaveMinus: "GAVE (-)",
+        viewTotalReport: "View Total Customer Report",
+        customers: "Customers",
+        suppliers: "Suppliers",
+        searchPlaceholder: "Search...",
+        addCustomerBtn: "Add Customer",
+        addSupplierBtn: "Add Supplier",
+        navParties: "Parties",
+        navCashbook: "Cashbook",
+        navCalendar: "Calendar",
+        calendarToday: "Today",
+        calendarHasEntries: "Days with entries",
+        calendarSelected: "Selected day",
+        noCalendarEntries: "No entries for this date.",
+        calendarEntries: "entries",
+        navMore: "More",
+        dailyCashbook: "Daily Cashbook",
+        cashIn: "Cash In (+)",
+        cashOut: "Cash Out (-)",
+        netCash: "Cash in Hand",
+        addCashIn: "Cash In",
+        addCashOut: "Cash Out",
+        calculatorTitle: "Shop Calculator",
+        copyResult: "Copy",
+        recentCashEntries: "Recent Cash Entries",
+        editProfile: "Edit Profile",
+        displaySettings: "Language, Theme & Font Size",
+        languageLabel: "Language / زبان",
+        fontSizeLabel: "Easy & Large Font Size",
+        fontSizeSub: "Adjust text size for easy reading",
+        darkModeLabel: "Dark / Light Mode",
+        toggleThemeBtn: "Toggle Theme",
+        securityBackup: "Security, Sync & Backup",
+        appLockLabel: "App Lock (4-Digit PIN)",
+        configurePin: "Setup PIN",
+        multiDeviceTitle: "Multi-Device Sync",
+        multiDeviceActive: "Active on 2 Mobiles • Cloud Synced",
+        manageKhatas: "Manage Multiple Khatas",
+        backupExport: "Backup / Export",
+        restoreBackup: "Restore File",
+        logoutBtn: "Logout Account",
+        accountLogin: "Login",
+        accountLogout: "Logout",
+        changePassword: "Change Login Password",
+        currentPassword: "Current Password",
+        newPassword: "New Password",
+        confirmPassword: "Confirm New Password",
+        savePassword: "Save New Password",
+        passwordLocalNote: "Your password is securely managed by Firebase Authentication.",
+        netBalanceLabel: "Net Balance",
+        sendReminderPrompt: "Send Khata statement or reminder:",
+        youGaveBtn: "YOU GAVE",
+        youGotBtn: "YOU GOT",
+        amountLabel: "Amount (PKR)",
+        itemDetailLabel: "Item Name / Details",
+        dateLabel: "Date",
+        chooseDate: "Calendar",
+        dateEditHint: "Choose or change the transaction date using the calendar.",
+        saveEntryBtn: "Save Entry",
+        addNewCustomer: "Add New Customer",
+        addNewSupplier: "Add New Supplier",
+        partyNameLabel: "Customer / Party Name",
+        openingBalance: "Opening Balance (Optional)",
+        balanceType: "Type",
+        saveCustomerBtn: "Save Party",
+        reportsHeader: "Khata Reports & Analytics",
+        printBtn: "Print",
+        daily: "Daily",
+        monthly: "Monthly",
+        yearly: "Yearly",
+        allTime: "All",
+        topUdhaarCustomers: "Top Udhaar Customers",
+        topSellingItems: "Top Selling Items",
+        statementEntries: "Statement Entries",
+        switchCreateKhata: "Switch or Create Khata",
+        createBtn: "Create",
+        shopProfileTitle: "Shop Profile",
+        shopNameLabel: "Shop Name",
+        ownerNameLabel: "Owner Name",
+        addressLabel: "Shop Address",
+        saveProfileBtn: "Save Profile",
+        setPinDesc: "Set a 4-digit PIN to protect your Khata. Leave empty to disable.",
+        disableBtn: "Disable",
+        enablePinBtn: "Save & Lock",
+        multiDeviceExplain: "Login with the same email and password on multiple phones to access your Khata live.",
+        syncNowBtn: "Sync All Devices Now",
+        totalCustomersText: "Total Customers",
+        totalSuppliersText: "Total Suppliers",
+        gotWord: "GOT",
+        gaveWord: "GAVE"
+      },
+      ur: {
+        langToggleBtn: "English / اردو",
+        loginTitle: "ڈیجیٹل ادھار کھاتہ",
+        loginSubtitle: "کئی موبائلوں پر ڈیٹا سنک کرنے کے لیے ای میل اور پاس ورڈ سے لاگ اِن کریں",
+        emailLabel: "ای میل ایڈریس",
+        createAccountBtn: "نیا اکاؤنٹ بنائیں",
+        forgotPassword: "پاس ورڈ بھول گئے؟",
+        mobileNumber: "موبائل نمبر",
+        password: "پاس ورڈ",
+        loginBtn: "لاگ اِن کریں",
+        demoLoginBtn: "⚡ فوری ڈیمو کھاتہ کھولیں",
+        multiDeviceNote: "100% محفوظ • انٹرنیٹ کے بغیر اندراج • آٹو سنک",
+        appLocked: "ایپ لاک ہے",
+        enterPin: "کھاتہ کھولنے کے لیے 4 ہندسوں کا پن درج کریں",
+        tapToSwitch: "کھاتہ تبدیل کرنے کے لیے یہاں دبائیں",
+        offlineBannerText: "آف لائن موڈ: اندراج محفوظ ہو رہا ہے، انٹرنیٹ آنے پر خودکار سنک ہوگا۔",
+        goOnline: "آن لائن کریں",
+        gotPlus: "لینا ہے (+)",
+        gaveMinus: "دینا ہے (-)",
+        viewTotalReport: "مکمل کسٹمر رپورٹ دیکھیں",
+        customers: "کسٹمرز",
+        suppliers: "سپلائرز",
+        searchPlaceholder: "گاہک سرچ کریں...",
+        addCustomerBtn: "کسٹمر شامل کریں",
+        addSupplierBtn: "سپلائر شامل کریں",
+        navParties: "کھاتہ دار",
+        navCashbook: "کیش بک",
+        navCalendar: "کیلینڈر",
+        calendarToday: "آج",
+        calendarHasEntries: "اندراج والے دن",
+        calendarSelected: "منتخب دن",
+        noCalendarEntries: "اس تاریخ کا کوئی اندراج نہیں۔",
+        calendarEntries: "اندراجات",
+        navMore: "مزید سیٹنگز",
+        dailyCashbook: "روزانہ کیش بک (نقد کھاتہ)",
+        cashIn: "نقد آمدن (+)",
+        cashOut: "نقد خرچ (-)",
+        netCash: "موجودہ کیش",
+        addCashIn: "کیش آیا (+)",
+        addCashOut: "کیش گیا (-)",
+        calculatorTitle: "دکان کیلکولیٹر",
+        copyResult: "کاپی کریں",
+        recentCashEntries: "حالیہ نقد اندراجات",
+        editProfile: "پروفائل تبدیل کریں",
+        displaySettings: "زبان، ڈارک موڈ اور بڑا فونٹ سائز",
+        languageLabel: "زبان (Language)",
+        fontSizeLabel: "آسان اور بڑا فونٹ سائز",
+        fontSizeSub: "پڑھنے میں آسانی کے لیے لکھائی بڑی کریں",
+        darkModeLabel: "ڈارک اور لائٹ موڈ",
+        toggleThemeBtn: "موڈ تبدیل کریں",
+        securityBackup: "ایپ لاک، سنک اور ڈیٹا بیک اپ",
+        appLockLabel: "ایپ لاک (4 ہندسوں کا پن)",
+        configurePin: "پن لگائیں",
+        multiDeviceTitle: "ایک اکاؤنٹ کئی موبائلوں پر",
+        multiDeviceActive: "2 موبائلوں پر فعال • کلاؤڈ سنک",
+        manageKhatas: "بہت سے کھاتے بنائیں / تبدیل کریں",
+        backupExport: "بیک اپ / ایکسپورٹ",
+        restoreBackup: "بیک اپ بحال کریں",
+        logoutBtn: "لاگ آؤٹ کریں",
+        accountLogin: "لاگ اِن",
+        accountLogout: "لاگ آؤٹ",
+        changePassword: "لاگ اِن پاس ورڈ تبدیل کریں",
+        currentPassword: "موجودہ پاس ورڈ",
+        newPassword: "نیا پاس ورڈ",
+        confirmPassword: "نئے پاس ورڈ کی تصدیق کریں",
+        savePassword: "نیا پاس ورڈ محفوظ کریں",
+        passwordLocalNote: "کلاؤڈ لاگ اِن فعال ہونے تک پاس ورڈ صرف اسی موبائل میں محفوظ ہوگا۔",
+        netBalanceLabel: "کل بقایا بیلنس",
+        sendReminderPrompt: "واٹس ایپ یا ایس ایم ایس پر تفصیل اور یاد دہانی بھیجیں:",
+        youGaveBtn: "آپ نے دیے (-)",
+        youGotBtn: "آپ نے لیے (+)",
+        amountLabel: "رقم (روپے)",
+        itemDetailLabel: "آئٹم کا نام / تفصیل",
+        dateLabel: "تاریخ",
+        chooseDate: "کیلینڈر",
+        dateEditHint: "کیلینڈر سے ٹرانزیکشن کی تاریخ منتخب یا تبدیل کریں۔",
+        saveEntryBtn: "اندراج محفوظ کریں",
+        addNewCustomer: "نیا کسٹمر شامل کریں",
+        addNewSupplier: "نیا سپلائر شامل کریں",
+        partyNameLabel: "گاہک / پارٹی کا نام",
+        openingBalance: "سابقہ بیلنس (اختیاری)",
+        balanceType: "قسم",
+        saveCustomerBtn: "محفوظ کریں",
+        reportsHeader: "روزانہ، ماہانہ اور سالانہ رپورٹس",
+        printBtn: "پرنٹ / PDF",
+        daily: "روزانہ",
+        monthly: "ماہانہ",
+        yearly: "سالانہ",
+        allTime: "مکمل",
+        topUdhaarCustomers: "ٹاپ ادھار گاہک",
+        topSellingItems: "ٹاپ سیلنگ آئٹمز",
+        statementEntries: "لین دین کی تفصیل",
+        switchCreateKhata: "کھاتہ تبدیل کریں یا نیا بنائیں",
+        createBtn: "بنائیں",
+        shopProfileTitle: "دکان کی پروفائل",
+        shopNameLabel: "دکان کا نام",
+        ownerNameLabel: "مالک کا نام",
+        addressLabel: "دکان کا پتہ",
+        saveProfileBtn: "پروفائل محفوظ کریں",
+        setPinDesc: "کھاتہ محفوظ رکھنے کے لیے 4 ہندسوں کا پن لگائیں۔",
+        disableBtn: "ختم کریں",
+        enablePinBtn: "پن محفوظ کریں",
+        multiDeviceExplain: "ایک ہی ای میل اور پاس ورڈ سے کئی موبائلوں پر اپنا کھاتہ استعمال کریں۔",
+        syncNowBtn: "ابھی ڈیٹا سنک کریں",
+        totalCustomersText: "کل کسٹمرز کی تعداد",
+        totalSuppliersText: "کل سپلائرز کی تعداد",
+        gotWord: "لینا ہے",
+        gaveWord: "دینا ہے"
+      }
+    };
+
+    // 2. DEFAULT DATA (Matches Reference Screenshot Exactly!)
+    const TODAY_STR = new Date().toISOString().split('T')[0];
+
+    const DEFAULT_STATE = {
+      isLoggedIn: false,
+      userPhone: "",
+      lang: "en",
+      darkMode: false,
+      fontScale: 1,
+      appLockPin: "",
+      isOnline: true,
+      pendingSyncCount: 0,
+      activeBusinessId: "biz_1",
+      businesses: [
+        {
+          id: "biz_1",
+          name: "My Shop",
+          owner: "Muhammad Ali",
+          phone: "03001234567",
+          address: "Main Bazaar, Peshawar",
+          avatar: "https://placehold.co/100x100/6A1B9A/FFFFFF?text=MS",
+          parties: [],
+          cashbook: []
+        }
+      ]
+    };
+
+    // CLOUD CONFIGURATION
+    // Firebase Web configuration for the owner's project. Never add service-account keys here.
+    // Firestore access is restricted by Firebase Authentication and the published Security Rules.
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyApzoCcB_aI2Ssov5tFWc7lTTaZcwRfbQA",
+      authDomain: "udhar-khata-kk.firebaseapp.com",
+      databaseURL: "https://udhar-khata-kk-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "udhar-khata-kk",
+      storageBucket: "udhar-khata-kk.firebasestorage.app",
+      messagingSenderId: "564695391805",
+      appId: "1:564695391805:web:7229051a634d69172d9454",
+      measurementId: "G-L9GZ2DD4XH"
+    };
+    const CLOUD_SYNC_ENABLED = true;
+    let firebaseAuth = null;
+    let firebaseDb = null;
+    // Email/Password authentication is used; SMS OTP and reCAPTCHA are not needed.
+    try {
+      if (window.firebase && !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      if (window.firebase) {
+        firebaseAuth = firebase.auth();
+        firebaseDb = firebase.firestore();
+      }
+    } catch (firebaseInitError) { console.error("Firebase initialization failed", firebaseInitError); }
+
+    // Reconnect cloud sync when Firebase restores an existing email/password session.
+    if (firebaseAuth) {
+      firebaseAuth.onAuthStateChanged(user => {
+        if (user) {
+          state.isLoggedIn = true;
+          state.firebaseUid = user.uid;
+          state.userEmail = user.email || state.userEmail || "";
+          const loginScreen = document.getElementById("login-screen");
+          if (loginScreen) loginScreen.classList.add("hidden");
+          updateAccountButton();
+          startCloudSync(user);
+        } else {
+          cloudSyncReady = false;
+          if (cloudSyncUnsubscribe) {
+            cloudSyncUnsubscribe();
+            cloudSyncUnsubscribe = null;
+          }
+        }
+      });
+    }
+
+    // 3. STATE MANAGEMENT
+    let state = loadState();
+    let currentPartyType = "customer"; // 'customer' | 'supplier'
+    let currentSortIndex = 0; // 0: Most Recent, 1: Highest Amount, 2: By Name A-Z
+    let selectedPartyId = null;
+    let editingPartyId = null;
+    let editingTransactionId = null;
+    let pendingTxType = "got"; // 'got' | 'gave'
+    let pendingCashType = "in";
+    let reportPeriod = "all";
+    let enteredPinBuffer = "";
+    let calcExpression = "";
+    let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const localCalendarTodayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+    let calendarSelectedDate = localCalendarTodayKey();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("udhaar_khata_v1");
+        if (raw) {
+          return JSON.parse(raw);
+        }
+      } catch (e) {
+        console.error("Error loading state", e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        // Offline-first: persist the complete ledger on this device before any network operation.
+        state.lastLocalSaveAt = new Date().toISOString();
+        state.isOnline = navigator.onLine;
+        const biz = getActiveBusinessSafe();
+        state.pendingSyncCount = biz ? biz.parties.reduce((n, party) =>
+          n + (party.transactions || []).filter(tx => tx.synced !== true).length, 0) : 0;
+        localStorage.setItem("udhaar_khata_v1", JSON.stringify(state));
+        scheduleCloudSave();
+      } catch (e) {
+        console.error("Error saving state", e);
+        if (typeof showToast === "function") showToast("Storage is full or unavailable. Export a backup now.", true);
+      }
+    }
+
+    function getActiveBusinessSafe() {
+      return (state.businesses || []).find(b => b.id === state.activeBusinessId) || (state.businesses || [])[0] || null;
+    }
+
+    function getActiveBusiness() {
+      return state.businesses.find(b => b.id === state.activeBusinessId) || state.businesses[0];
+    }
+
+    // 4. INITIALIZATION
+    window.addEventListener("DOMContentLoaded", () => {
+      applyTheme();
+      applyFontScale();
+      applyLanguage();
+      updateAccountButton();
+
+      if (!state.isLoggedIn) {
+        document.getElementById("login-screen").classList.remove("hidden");
+      } else if (state.appLockPin && state.appLockPin.length === 4) {
+        showAppLockScreen();
+      }
+
+      updateHeaderAndSummary();
+      renderPartyList();
+      renderCashbook();
+      state.isOnline = navigator.onLine;
+      updateSyncUI();
+      window.addEventListener("online", () => { state.isOnline = true; updateSyncUI(); saveState(); });
+      window.addEventListener("offline", () => { state.isOnline = false; updateSyncUI(); saveState(); });
+    });
+
+    // 5. TOAST HELPER
+    function showToast(msg, isWarning = false) {
+      const box = document.getElementById("toast-box");
+      const text = document.getElementById("toast-text");
+      const icon = document.getElementById("toast-icon");
+      text.textContent = msg;
+      icon.className = isWarning
+        ? "fa-solid fa-cloud-arrow-up text-amber-400"
+        : "fa-solid fa-circle-check text-green-400";
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 2500);
+    }
+
+    // 6. LANGUAGE & RTL/LTR SWITCHING
+    function toggleLanguage() {
+      state.lang = state.lang === "en" ? "ur" : "en";
+      saveState();
+      applyLanguage();
+      updateHeaderAndSummary();
+      renderPartyList();
+    }
+
+    function applyLanguage() {
+      const isUrdu = state.lang === "ur";
+      document.documentElement.lang = isUrdu ? "ur" : "en";
+      document.documentElement.dir = isUrdu ? "rtl" : "ltr";
+
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (dict[key]) el.placeholder = dict[key];
+      });
+
+      document.getElementById("header-lang-label").textContent = isUrdu ? "EN" : "اردو";
+      document.getElementById("settings-lang-btn").textContent = isUrdu ? "Switch to English" : "اردو میں تبدیل کریں";
+      updateFabLabel();
+      updateAccountButton();
+    }
+
+    function updateAccountButton() {
+      const label = document.getElementById("header-account-label");
+      const icon = document.getElementById("header-account-icon");
+      const btn = document.getElementById("header-account-btn");
+      if (!label || !icon || !btn) return;
+      const loggedIn = !!state.isLoggedIn;
+      label.textContent = I18N[state.lang][loggedIn ? "accountLogout" : "accountLogin"];
+      icon.className = loggedIn ? "fa-solid fa-right-from-bracket" : "fa-solid fa-right-to-bracket";
+      btn.title = label.textContent;
+      btn.setAttribute("aria-label", label.textContent);
+    }
+
+    function toggleAccountSession() {
+      if (state.isLoggedIn) {
+        logoutUser();
+      } else {
+        document.getElementById("login-screen").classList.remove("hidden");
+        const emailInput = document.getElementById("login-email");
+        if (emailInput && state.userEmail) emailInput.value = state.userEmail;
+      }
+    }
+
+    // 7. DARK / LIGHT MODE
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const icon = document.getElementById("theme-icon");
+      if (state.darkMode) {
+        document.documentElement.classList.add("dark");
+        icon.className = "fa-solid fa-sun text-yellow-300 text-xl";
+      } else {
+        document.documentElement.classList.remove("dark");
+        icon.className = "fa-solid fa-moon text-white text-xl";
+      }
+    }
+
+    // 8. EASY & LARGE FONT SIZE
+    function setFontScale(scale) {
+      state.fontScale = scale;
+      saveState();
+      applyFontScale();
+      showToast(state.lang === "ur" ? "فونٹ سائز تبدیل ہو گیا" : "Font size updated");
+    }
+
+    function applyFontScale() {
+      document.documentElement.style.setProperty("--base-scale", state.fontScale || 1);
+      [1, 1.12, 1.24].forEach(s => {
+        const btn = document.getElementById(`font-btn-${s}`);
+        if (!btn) return;
+        if (Number(state.fontScale) === s) {
+          btn.className = "py-2 rounded-xl border-2 border-khataPurple bg-purple-50 dark:bg-purple-950/60 text-khataPurple dark:text-purple-200 font-bold transition";
+        } else {
+          btn.className = "py-2 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 font-semibold transition";
+        }
+      });
+    }
+
+    // 9. LOGIN & LOGOUT
+    async function hashLoginPassword(password) {
+      const bytes = new TextEncoder().encode(password);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function normalizePakistanPhone(raw) {
+      let phone = String(raw || "").replace(/[\s-]/g, "");
+      if (/^03\d{9}$/.test(phone)) return "+92" + phone.slice(1);
+      if (/^3\d{9}$/.test(phone)) return "+92" + phone;
+      return phone;
+    }
+
+    async function loginWithEmail(e, createAccount = false) {
+      if (e) e.preventDefault();
+      if (!firebaseAuth) {
+        showToast("Firebase لوڈ نہیں ہوا۔ انٹرنیٹ چیک کریں۔", true);
+        return;
+      }
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+      if (!email || password.length < 6) {
+        showToast("درست ای میل اور کم از کم 6 حروف کا پاس ورڈ درج کریں", true);
+        return;
+      }
+      const btn = document.getElementById("email-login-btn");
+      if (btn && btn.disabled) return;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "لاگ اِن ہو رہا ہے...";
+      }
+      try {
+        // A local file opened as file:// may not support Firebase's normal
+        // browser persistence reliably. Use in-memory auth only in that case;
+        // hosted HTTPS deployments retain Firebase's normal persistence.
+        const authAttempt = (async () => {
+          if (window.location.protocol === "file:" && firebase.auth && firebase.auth.Auth) {
+            await firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+          }
+          return createAccount
+            ? await firebaseAuth.createUserWithEmailAndPassword(email, password)
+            : await firebaseAuth.signInWithEmailAndPassword(email, password);
+        })();
+        let authTimer;
+        const result = await Promise.race([
+          authAttempt,
+          new Promise((_, reject) => {
+            authTimer = setTimeout(() => {
+              const timeoutError = new Error("Firebase authentication timed out after 20 seconds");
+              timeoutError.code = "auth/timeout";
+              reject(timeoutError);
+            }, 20000);
+          })
+        ]).finally(() => clearTimeout(authTimer));
+        const user = result.user;
+        state.isLoggedIn = true;
+        state.firebaseUid = user.uid;
+        state.userEmail = user.email || email;
+        saveState();
+        // Complete login immediately after Firebase authentication. Cloud sync runs
+        // independently so a slow Firestore response cannot leave the login screen stuck.
+        document.getElementById("login-screen").classList.add("hidden");
+        document.getElementById("login-password").value = "";
+        updateAccountButton();
+        updateHeaderAndSummary();
+        showToast(state.lang === "ur" ? "لاگ اِن کامیاب ہوگیا؛ Cloud Sync شروع ہو رہا ہے۔" : "Login successful; starting cloud sync.");
+        startCloudSync(user);
+      } catch (err) {
+        console.error(err);
+        const messages = {
+          "auth/email-already-in-use": "یہ ای میل پہلے سے رجسٹرڈ ہے؛ Login کریں۔",
+          "auth/invalid-email": "ای میل ایڈریس درست نہیں۔",
+          "auth/weak-password": "پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔",
+          "auth/user-not-found": "یہ اکاؤنٹ نہیں ملا؛ پہلے Create New Account کریں۔",
+          "auth/wrong-password": "پاس ورڈ غلط ہے۔",
+          "auth/invalid-credential": "ای میل یا پاس ورڈ غلط ہے۔",
+          "auth/operation-not-allowed": "Firebase میں Email/Password سائن اِن فعال کریں۔",
+          "auth/network-request-failed": "انٹرنیٹ کمزور ہے؛ دوبارہ کوشش کریں۔",
+          "auth/timeout": "Firebase سے 20 سیکنڈ میں جواب نہیں آیا۔ انٹرنیٹ، Firebase سروس یا file:// براؤزر پابندی مسئلہ ہو سکتی ہے۔"
+        };
+        showToast(messages[err.code] || ("لاگ اِن ناکام: " + (err.code || err.message)), true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = state.lang === "ur" ? "لاگ اِن" : "Login";
+        }
+      }
+    }
+
+    async function resetEmailPassword() {
+      if (!firebaseAuth) return showToast("Firebase لوڈ نہیں ہوا۔", true);
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      if (!email) return showToast("پہلے اپنا ای میل ایڈریس درج کریں۔", true);
+      try {
+        await firebaseAuth.sendPasswordResetEmail(email);
+        showToast("پاس ورڈ ری سیٹ کرنے کا لنک ای میل کر دیا گیا ہے۔");
+      } catch (err) {
+        showToast("ری سیٹ ای میل نہیں بھیجی جا سکی: " + (err.code || err.message), true);
+      }
+    }
+
+    function openPasswordChange() {
+      if (!state.isLoggedIn) {
+        showToast(state.lang === "ur" ? "پہلے لاگ اِن کریں" : "Please log in first.", true);
+        return;
+      }
+      const currentWrap = document.getElementById("current-password-wrap");
+      currentWrap.classList.toggle("hidden", !state.userPasswordHash);
+      document.getElementById("current-login-password").value = "";
+      document.getElementById("new-login-password").value = "";
+      document.getElementById("confirm-login-password").value = "";
+      document.getElementById("password-change-modal").classList.remove("hidden");
+    }
+
+    function closePasswordChange() {
+      document.getElementById("password-change-modal").classList.add("hidden");
+    }
+
+    async function changeLoginPassword(e) {
+      e.preventDefault();
+      const next = document.getElementById("new-login-password").value;
+      const confirm = document.getElementById("confirm-login-password").value;
+      if (next.length < 6) {
+        showToast(state.lang === "ur" ? "نیا پاس ورڈ کم از کم 6 حروف کا رکھیں" : "New password must be at least 6 characters.", true);
+        return;
+      }
+      if (next !== confirm) {
+        showToast(state.lang === "ur" ? "دونوں نئے پاس ورڈ ایک جیسے نہیں" : "The new passwords do not match.", true);
+        return;
+      }
+      try {
+        const user = firebaseAuth && firebaseAuth.currentUser;
+        if (!user) throw new Error("Please log in again.");
+        await user.updatePassword(next);
+        closePasswordChange();
+        showToast(state.lang === "ur" ? "پاس ورڈ کامیابی سے تبدیل ہوگیا" : "Password changed successfully.");
+      } catch (err) {
+        showToast("پاس ورڈ تبدیل نہیں ہو سکا: " + (err.code || err.message), true);
+      }
+    }
+
+    function quickDemoLogin() {
+      state.isLoggedIn = true;
+      saveState();
+      document.getElementById("login-screen").classList.add("hidden");
+      updateAccountButton();
+      updateHeaderAndSummary();
+      showToast("Demo Khata Loaded!");
+    }
+
+    function logoutUser() {
+      const message = state.lang === "ur" ? "کیا آپ واقعی لاگ آؤٹ کرنا چاہتے ہیں؟" : "Are you sure you want to log out?";
+      if (!window.confirm(message)) return;
+      state.isLoggedIn = false;
+      if (cloudSyncUnsubscribe) { cloudSyncUnsubscribe(); cloudSyncUnsubscribe = null; }
+      if (firebaseAuth) firebaseAuth.signOut().catch(err => console.error(err));
+      saveState();
+      updateAccountButton();
+      document.getElementById("login-screen").classList.remove("hidden");
+    }
+
+    // 10. APP LOCK (4-DIGIT PIN)
+    function showAppLockScreen() {
+      enteredPinBuffer = "";
+      updatePinDots();
+      document.getElementById("pin-hint").textContent = "";
+      document.getElementById("applock-screen").classList.remove("hidden");
+    }
+
+    function enterPinDigit(digit) {
+      if (enteredPinBuffer.length >= 4) return;
+      enteredPinBuffer += digit;
+      updatePinDots();
+      if (enteredPinBuffer.length === 4) {
+        if (enteredPinBuffer === state.appLockPin) {
+          setTimeout(() => {
+            document.getElementById("applock-screen").classList.add("hidden");
+            enteredPinBuffer = "";
+          }, 150);
+        } else {
+          showToast(state.lang === "ur" ? "غلط پن! دوبارہ کوشش کریں" : "Wrong PIN! Try again", true);
+          enteredPinBuffer = "";
+          setTimeout(updatePinDots, 250);
+        }
+      }
+    }
+
+    function backspacePin() {
+      enteredPinBuffer = enteredPinBuffer.slice(0, -1);
+      updatePinDots();
+    }
+
+    function clearPinInput() {
+      enteredPinBuffer = "";
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      const dots = document.getElementById("pin-dots").children;
+      for (let i = 0; i < 4; i++) {
+        dots[i].className = i < enteredPinBuffer.length
+          ? "w-4 h-4 rounded-full border-2 border-white bg-white scale-110 transition-all"
+          : "w-4 h-4 rounded-full border-2 border-white bg-transparent transition-all";
+      }
+    }
+
+    function saveAppLockPin() {
+      const val = document.getElementById("setup-pin-input").value.trim();
+      if (val.length !== 4 || !/^\d{4}$/.test(val)) {
+        showToast("Please enter 4 digits (e.g. 1234)", true);
+        return;
+      }
+      state.appLockPin = val;
+      saveState();
+      closeModal("applock-setup-modal");
+      updateHeaderAndSummary();
+      showAppLockScreen();
+    }
+
+    function disableAppLock() {
+      state.appLockPin = "";
+      saveState();
+      closeModal("applock-setup-modal");
+      updateHeaderAndSummary();
+      showToast("App Lock Disabled");
+    }
+
+    // 11. OFFLINE MODE & AUTO DATA SYNC
+    function toggleOnlineStatus() {
+      state.isOnline = navigator.onLine;
+      updateSyncUI();
+      showToast(state.isOnline
+        ? (CLOUD_SYNC_ENABLED ? "Internet available. Cloud sync can be started." : "Internet available, but Cloud is not configured yet.")
+        : "Offline: your changes remain saved on this device.", !state.isOnline || !CLOUD_SYNC_ENABLED);
+    }
+
+    function updateSyncUI() {
+      const icon = document.getElementById("sync-cloud-icon");
+      const badge = document.getElementById("offline-badge");
+      const banner = document.getElementById("offline-banner");
+      state.isOnline = navigator.onLine;
+      if (!state.isOnline) {
+        icon.className = "fa-solid fa-cloud-slash text-amber-300 text-xl drop-shadow";
+        banner.classList.remove("hidden");
+      } else if (!CLOUD_SYNC_ENABLED) {
+        icon.className = "fa-solid fa-cloud text-amber-300 text-xl drop-shadow";
+        banner.classList.remove("hidden");
+        const msg = banner.querySelector("span[data-i18n='offlineBannerText']");
+        if (msg) msg.textContent = state.lang === "ur"
+          ? "ڈیٹا اس موبائل میں محفوظ ہے؛ Cloud سیٹ اپ ابھی باقی ہے۔"
+          : "Saved on this device. Cloud setup is still required.";
+      } else {
+        icon.className = "fa-solid fa-cloud text-[#69F0AE] text-xl drop-shadow";
+        banner.classList.add("hidden");
+      }
+      if (state.pendingSyncCount > 0) {
+        badge.textContent = state.pendingSyncCount;
+        badge.classList.remove("hidden");
+      } else badge.classList.add("hidden");
+      const syncBtn = document.getElementById("sync-status-btn");
+      if (syncBtn) syncBtn.title = CLOUD_SYNC_ENABLED ? "Cloud sync status" : "Internet status — Cloud setup required";
+    }
+
+    // Cloud Sync: each authenticated user owns one private ledger document.
+    let cloudSyncUnsubscribe = null;
+    let cloudWriteTimer = null;
+    let cloudSyncReady = false;
+    let applyingCloudState = false;
+
+    function getCloudLedgerRef(uid) {
+      return firebaseDb.collection("users").doc(uid).collection("ledger").doc("main");
+    }
+
+    function renderAfterCloudLoad() {
+      try {
+        updateAccountButton();
+        applyTheme();
+        applyFontScale();
+        applyLanguage();
+        updateHeaderAndSummary();
+        renderPartyList();
+        renderCashbook();
+        updateSyncUI();
+      } catch (e) {
+        console.error("Could not refresh app after cloud sync", e);
+      }
+    }
+
+    async function startCloudSync(user) {
+      if (!user || !firebaseDb || !navigator.onLine) {
+        cloudSyncReady = false;
+        return false;
+      }
+
+      const uid = user.uid;
+      const ref = getCloudLedgerRef(uid);
+
+      try {
+        // First login on this device: restore cloud copy if it exists.
+        const initial = await ref.get();
+        if (initial.exists && initial.data() && initial.data().state) {
+          applyingCloudState = true;
+          state = initial.data().state;
+          state.isLoggedIn = true;
+          state.firebaseUid = uid;
+          state.userEmail = user.email || state.userEmail || "";
+          localStorage.setItem("udhaar_khata_v1", JSON.stringify(state));
+          applyingCloudState = false;
+          renderAfterCloudLoad();
+        } else {
+          // First device to use this account: upload its existing local ledger.
+          state.isLoggedIn = true;
+          state.firebaseUid = uid;
+          state.userEmail = user.email || state.userEmail || "";
+          await ref.set({
+            state: JSON.parse(JSON.stringify(state)),
+            email: user.email || "",
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+
+        if (cloudSyncUnsubscribe) cloudSyncUnsubscribe();
+        cloudSyncUnsubscribe = ref.onSnapshot(snapshot => {
+          if (!snapshot.exists || !snapshot.data() || !snapshot.data().state) return;
+          const remoteState = snapshot.data().state;
+          if (JSON.stringify(remoteState) === JSON.stringify(state)) {
+            cloudSyncReady = true;
+            updateSyncUI();
+            return;
+          }
+          applyingCloudState = true;
+          state = remoteState;
+          state.isLoggedIn = true;
+          state.firebaseUid = uid;
+          state.userEmail = user.email || state.userEmail || "";
+          localStorage.setItem("udhaar_khata_v1", JSON.stringify(state));
+          applyingCloudState = false;
+          cloudSyncReady = true;
+          renderAfterCloudLoad();
+          showToast(state.lang === "ur" ? "دوسرے موبائل سے تبدیلی موصول ہوگئی" : "Changes received from another device.");
+        }, err => {
+          console.error("Cloud listener error", err);
+          cloudSyncReady = false;
+          showToast("Cloud Sync مسئلہ: " + (err.code || err.message), true);
+          updateSyncUI();
+        });
+
+        cloudSyncReady = true;
+        updateSyncUI();
+        showToast(state.lang === "ur" ? "Cloud Sync فعال ہوگیا" : "Cloud sync is active.");
+        return true;
+      } catch (err) {
+        applyingCloudState = false;
+        cloudSyncReady = false;
+        console.error("Cloud sync setup failed", err);
+        showToast("Cloud Sync شروع نہیں ہوا: " + (err.code || err.message), true);
+        updateSyncUI();
+        return false;
+      }
+    }
+
+    function scheduleCloudSave() {
+      if (applyingCloudState || !cloudSyncReady || !firebaseAuth || !firebaseAuth.currentUser || !firebaseDb) return;
+      clearTimeout(cloudWriteTimer);
+      cloudWriteTimer = setTimeout(async () => {
+        try {
+          const user = firebaseAuth.currentUser;
+          if (!user || !navigator.onLine) return;
+          const copy = JSON.parse(JSON.stringify(state));
+          await getCloudLedgerRef(user.uid).set({
+            state: copy,
+            email: user.email || "",
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          state.pendingSyncCount = 0;
+          updateSyncUI();
+        } catch (err) {
+          console.error("Cloud save failed", err);
+          showToast("Cloud میں محفوظ نہیں ہوا: " + (err.code || err.message), true);
+        }
+      }, 800);
+    }
+
+    async function triggerManualSync() {
+      if (!navigator.onLine) {
+        showToast(state.lang === "ur" ? "انٹرنیٹ دستیاب نہیں؛ ڈیٹا موبائل میں محفوظ ہے" : "No internet. Your data is saved on this device.", true);
+        return;
+      }
+      if (!firebaseAuth || !firebaseAuth.currentUser || !firebaseDb) {
+        showToast("پہلے Email اور Password سے لاگ اِن کریں", true);
+        return;
+      }
+      await startCloudSync(firebaseAuth.currentUser);
+    }
+
+    // 12. BALANCE CALCULATIONS & SUMMARY HEADER
+    function calculatePartyBalance(party) {
+      let got = 0;
+      let gave = 0;
+      party.transactions.forEach(t => {
+        if (t.type === "got") got += Number(t.amount || 0);
+        else gave += Number(t.amount || 0);
+      });
+      return got - gave; // Positive => GOT (+), Negative => GAVE (-)
+    }
+
+    function updateHeaderAndSummary() {
+      const biz = getActiveBusiness();
+      document.getElementById("header-shop-name").textContent = biz.name;
+      document.getElementById("header-shop-avatar").src = biz.avatar;
+      document.getElementById("settings-shop-name").textContent = biz.name;
+      document.getElementById("settings-shop-phone").textContent = biz.phone || state.userPhone;
+      document.getElementById("settings-shop-avatar").src = biz.avatar;
+
+      // App lock status text
+      document.getElementById("applock-status-text").textContent = state.appLockPin
+        ? (state.lang === "ur" ? "فعال (PIN محفوظ ہے)" : "Enabled (4-Digit PIN Active)")
+        : (state.lang === "ur" ? "بند ہے" : "Disabled");
+
+      // Calculate total GOT and GAVE across active party type (or all customers)
+      let totalGot = 0;
+      let totalGave = 0;
+      biz.parties
+        .filter(p => p.type === currentPartyType)
+        .forEach(p => {
+          const bal = calculatePartyBalance(p);
+          if (bal > 0) totalGot += bal;
+          else if (bal < 0) totalGave += Math.abs(bal);
+        });
+
+      document.getElementById("total-got-display").textContent = `PKR ${totalGot.toLocaleString()}`;
+      document.getElementById("total-gave-display").textContent = `PKR ${totalGave.toLocaleString()}`;
+    }
+
+    // 13. PARTY LIST RENDERING, TABS, SEARCH & SORT
+    function switchPartyType(type) {
+      currentPartyType = type;
+      const custBtn = document.getElementById("tab-customers-btn");
+      const suppBtn = document.getElementById("tab-suppliers-btn");
+
+      if (type === "customer") {
+        custBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-khataPurple text-white shadow-xs transition";
+        suppBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition";
+      } else {
+        suppBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-khataPurple text-white shadow-xs transition";
+        custBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition";
+      }
+
+      updateFabLabel();
+      updateHeaderAndSummary();
+      renderPartyList();
+    }
+
+    function updateFabLabel() {
+      const dict = I18N[state.lang];
+      document.getElementById("fab-add-label").textContent =
+        currentPartyType === "customer" ? dict.addCustomerBtn : dict.addSupplierBtn;
+    }
+
+    function getPartySortLabels() {
+      return state.lang === "ur"
+        ? ["تازہ ترین", "سب سے زیادہ رقم", "نام A-Z"]
+        : ["Most Recent", "Highest Amount", "By Name A-Z"];
+    }
+
+    function updateSortStatusLabel() {
+      const label = document.getElementById("sort-status-label");
+      if (label) label.textContent = getPartySortLabels()[currentSortIndex];
+    }
+
+    function getLatestPartyTransactionTime(party) {
+      const dates = (party.transactions || []).map(tx => {
+        const value = tx.date || tx.createdAt || tx.timestamp;
+        if (!value) return 0;
+        const parsed = new Date(value).getTime();
+        return Number.isFinite(parsed) ? parsed : 0;
+      });
+      return dates.length ? Math.max(...dates) : 0;
+    }
+
+    function cycleSortOrder() {
+      currentSortIndex = (currentSortIndex + 1) % 3;
+      updateSortStatusLabel();
+      renderPartyList();
+    }
+
+    function renderPartyList() {
+      const biz = getActiveBusiness();
+      const query = document.getElementById("party-search-input").value.trim().toLowerCase();
+      const container = document.getElementById("party-list-container");
+
+      let filtered = biz.parties.filter(p => p.type === currentPartyType);
+
+      // Update Customer/Supplier Count Display (کسٹمرز کی تعداد)
+      const countPrefix = currentPartyType === "customer"
+        ? I18N[state.lang].totalCustomersText
+        : I18N[state.lang].totalSuppliersText;
+      document.getElementById("party-count-label").textContent = `${countPrefix}: ${filtered.length}`;
+
+      if (query) {
+        filtered = filtered.filter(p =>
+          p.name.toLowerCase().includes(query) || p.phone.includes(query)
+        );
+      }
+
+      if (currentSortIndex === 0) {
+        // Most recent transaction first; parties without transactions appear last.
+        filtered.sort((a, b) => getLatestPartyTransactionTime(b) - getLatestPartyTransactionTime(a));
+      } else if (currentSortIndex === 1) {
+        // Highest outstanding amount first (absolute balance).
+        filtered.sort((a, b) => Math.abs(calculatePartyBalance(b)) - Math.abs(calculatePartyBalance(a)));
+      } else if (currentSortIndex === 2) {
+        // Alphabetical order A-Z.
+        filtered.sort((a, b) => (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" }));
+      }
+      updateSortStatusLabel();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 text-center text-gray-400 text-sm">
+            <i class="fa-solid fa-user-slash text-2xl mb-2 block"></i>
+            No records found
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(party => {
+        const bal = calculatePartyBalance(party);
+        const absBal = Math.abs(bal);
+        const isGave = bal < 0;
+        const statusLabel = isGave ? I18N[state.lang].gaveWord : I18N[state.lang].gotWord;
+        const amountColor = isGave ? "text-khataGaveGreen" : "text-khataGotRed";
+        const initial = (party.name || "?").charAt(0).toUpperCase();
+        const hasUnsynced = party.transactions.some(t => !t.synced);
+
+        return `
+          <div onclick='openPartyDetail(${JSON.stringify(String(party.id))})'
+            role="button" tabindex="0" class="bg-white dark:bg-gray-800 hover:bg-purple-50/40 dark:hover:bg-gray-750 rounded-2xl px-4 py-3.5 shadow-2xs border border-gray-100 dark:border-gray-700/80 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div style="background-color: ${party.color || '#FF7043'}"
+                class="w-11 h-11 rounded-full text-white font-bold text-lg flex items-center justify-center shrink-0 shadow-2xs">
+                ${initial}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h3 class="font-bold text-base text-gray-900 dark:text-white truncate">${escapeHtml(party.name)}</h3>
+                  ${hasUnsynced ? '<i class="fa-solid fa-clock text-[10px] text-amber-500" title="Pending Offline Sync"></i>' : ''}
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400 font-medium mt-0.5">${escapeHtml(party.phone)}</p>
+              </div>
+            </div>
+            <div class="text-end shrink-0 ms-2">
+              <p class="font-extrabold text-sm ${amountColor}">PKR ${absBal.toLocaleString()}</p>
+              <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mt-0.5">${statusLabel}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // FULL PDF IMPORT: parse every page in the selected business report with PDF.js.
+    let FULL_PDF_IMPORT_ROWS = [];
+    let FULL_PDF_IMPORT_FILE_NAME = "";
+
+    function loadPdfJsLibrary() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      if (window.__pdfJsLoading) return window.__pdfJsLoading;
+      window.__pdfJsLoading = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        script.onload = () => {
+          if (!window.pdfjsLib) return reject(new Error("PDF پڑھنے کی لائبریری دستیاب نہیں ہوئی۔"));
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          resolve(window.pdfjsLib);
+        };
+        script.onerror = () => reject(new Error("PDF لائبریری لوڈ نہیں ہو سکی۔ انٹرنیٹ کنکشن چیک کریں۔"));
+        document.head.appendChild(script);
+      });
+      return window.__pdfJsLoading;
+    }
+
+    function cleanPdfText(value) {
+      return String(value || "").replace(/[\u200B-\u200F\uFEFF]/g, "").replace(/\s+/g, " ").trim();
+    }
+
+    function parseReportDate(value) {
+      const s = cleanPdfText(value).replace(/[،]/g, " ");
+      let m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(\d{2,4})$/);
+      if (m) {
+        const months = {jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,jul:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12};
+        const month = months[m[2].toLowerCase()]; if (!month) return null;
+        let year = Number(m[3]); if (year < 100) year += year >= 70 ? 1900 : 2000;
+        return `${year}-${String(month).padStart(2,"0")}-${String(Number(m[1])).padStart(2,"0")}`;
+      }
+      m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+      if (m) { let y=Number(m[3]); if(y<100)y+=y>=70?1900:2000; const a=Number(m[1]),b=Number(m[2]); const day=a>12?a:b, month=a>12?b:a; if(month<1||month>12||day<1||day>31)return null; return `${y}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`; }
+      m = s.match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})$/);
+      if (m) return `${m[1]}-${String(Number(m[2])).padStart(2,"0")}-${String(Number(m[3])).padStart(2,"0")}`;
+      return null;
+    }
+
+    function amountFromPdfText(value) {
+      const s = cleanPdfText(value).replace(/[₹$₨]/g, "").replace(/,/g, "").replace(/[()]/g, "").trim();
+      return /^-?\d+(?:\.\d+)?$/.test(s) ? Number(s) : null;
+    }
+
+    function pdfPhone(value) {
+      const digits = String(value || "").replace(/[^\d+]/g, "");
+      const m = digits.match(/(?:\+?\d{1,3})?0?3\d{9}|\+?\d{10,13}/);
+      return m ? m[0] : "";
+    }
+
+    function headerColumn(items, regex) {
+      const hits = items.filter(v => regex.test(v.text));
+      if (!hits.length) return null;
+      // Ignore page titles and choose the occurrence that is most likely part of a table header.
+      return hits.sort((a,b) => (b.x-a.x) || (b.y-a.y))[0];
+    }
+
+    async function parseFullLedgerPdf(file, onProgress) {
+      const pdfjs = await loadPdfJsLibrary();
+      const bytes = await file.arrayBuffer();
+      const pdf = await pdfjs.getDocument({data: bytes}).promise;
+      const rows = [];
+      const dateRe = /(?:\b\d{1,2}\s+[A-Za-z]{3,9}\.?\s+\d{2,4}\b|\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b|\b\d{4}[\/.-]\d{1,2}[\/.-]\d{1,2}\b)/;
+      const phoneRe = /(?:\+?\d[\d\s().-]{8,16}\d)/;
+      for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+        const page = await pdf.getPage(pageNo);
+        const content = await page.getTextContent();
+        const items = content.items.filter(v => v.str && v.str.trim() && v.transform).map(v => ({
+          x:Number(v.transform[4]), y:Number(v.transform[5]), w:Number(v.width||0), text:cleanPdfText(v.str)
+        }));
+        const center = v => v.x + v.w/2;
+        const dateHead = headerColumn(items, /^(date|transaction date)$/i);
+        const nameHead = headerColumn(items, /^(name|customer|customer name|party|party name|account name)$/i);
+        const phoneHead = headerColumn(items, /^(mobile|phone|contact|cell)(?:\s*(?:no\.?|number|#))?(?:\s*.*)?$/i);
+        const gotHead = headerColumn(items, /^(you\s*got|received|credit|cr\.?|inward|deposit)(?:\s*.*)?$/i);
+        const gaveHead = headerColumn(items, /^(you\s*gave|paid|payment|debit|dr\.?|outward|withdrawal)(?:\s*.*)?$/i);
+        const amountHead = headerColumn(items, /^(amount|transaction amount|value)$/i);
+        const balanceHead = headerColumn(items, /^(balance|running balance|closing balance)(?:\s*.*)?$/i);
+        const dateItems = items.filter(v => dateRe.test(v.text));
+        if (!dateItems.length) { if(onProgress)onProgress(pageNo,pdf.numPages,rows.length); continue; }
+        const dateX = dateHead ? center(dateHead) : Math.min(...dateItems.map(center));
+        const gotX = gotHead ? center(gotHead) : null;
+        const gaveX = gaveHead ? center(gaveHead) : null;
+        const amountX = amountHead ? center(amountHead) : null;
+        const phoneX = phoneHead ? center(phoneHead) : null;
+        const nameX = nameHead ? center(nameHead) : null;
+        const nums = items.filter(v => amountFromPdfText(v.text.replace(/,/g,"")) !== null);
+        const usedY = [];
+        for (const dateItem of dateItems) {
+          if (usedY.some(y=>Math.abs(y-dateItem.y)<3)) continue;
+          const dm = dateItem.text.match(dateRe); const date = parseReportDate(dm && dm[0]); if(!date)continue;
+          const rowItems = items.filter(v=>Math.abs(v.y-dateItem.y)<=17);
+          const rowNums = nums.filter(v=>Math.abs(v.y-dateItem.y)<=12 && v!==dateItem);
+          if (!rowNums.length) continue;
+          let chosen = null, type = "";
+          if (gotX!==null || gaveX!==null) {
+            const candidates = rowNums.map(v=>({v,dg:gotX===null?Infinity:Math.abs(center(v)-gotX),dd:gaveX===null?Infinity:Math.abs(center(v)-gaveX)})).sort((a,b)=>Math.min(a.dg,a.dd)-Math.min(b.dg,b.dd));
+            const c=candidates[0]; if(c && Math.min(c.dg,c.dd)<Math.max(55,Math.abs((gaveX||0)-(gotX||0))*.5)){chosen=c.v;type=c.dg<=c.dd?"got":"gave";}
+          }
+          if (!chosen && amountX!==null) { chosen=rowNums.sort((a,b)=>Math.abs(center(a)-amountX)-Math.abs(center(b)-amountX))[0]; }
+          if (!chosen) {
+            // Common ledger layout: the first numeric cell after the name is the transaction amount;
+            // a later balance column is not mistaken for the amount.
+            const right=rowNums.filter(v=>center(v)>dateX+35).sort((a,b)=>center(a)-center(b));
+            if(right.length){chosen=right[0]; if(balanceHead && Math.abs(center(chosen)-center(balanceHead))<Math.abs((right[1]?center(right[1]):Infinity)-center(balanceHead))) chosen=right[1]||right[0];}
+          }
+          if(!chosen)continue;
+          const amount=amountFromPdfText(chosen.text); if(!Number.isFinite(amount)||amount<=0)continue;
+          if(!type){
+            const labels=rowItems.map(v=>v.text.toLowerCase()).join(" ");
+            if(/\b(gave|paid|debit|dr)\b/.test(labels))type="gave";
+            else type="got";
+          }
+          const numericXs=rowNums.map(center); const amountBoundary=chosen.x;
+          let nameParts=rowItems.filter(v=>v!==dateItem && !rowNums.includes(v) && center(v)>dateX+12 && center(v)<(nameX!==null?Math.max(nameX+100, dateX+50):(Math.min(...numericXs)-8)));
+          if(nameHead){nameParts=rowItems.filter(v=>v!==dateItem&&!rowNums.includes(v)&&Math.abs(center(v)-nameX)<Math.max(120,Math.abs(amountBoundary-nameX)));}
+          const name=cleanPdfText(nameParts.sort((a,b)=>b.y-a.y||a.x-b.x).map(v=>v.text).join(" ")).replace(/\b(name|customer|party)\b/ig,"").trim();
+          if(!name||name.length<2||/^(date|balance|amount|mobile|phone)$/i.test(name))continue;
+          let phone="";
+          const phoneCandidates=rowItems.filter(v=>phoneRe.test(v.text) && !rowNums.includes(v));
+          if(phoneCandidates.length){
+            const p=phoneCandidates.sort((a,b)=>phoneX===null?Math.abs(a.y-dateItem.y)-Math.abs(b.y-dateItem.y):Math.abs(center(a)-phoneX)-Math.abs(center(b)-phoneX))[0];
+            phone=pdfPhone(p.text);
+          }
+          // If a phone is printed on the customer line or immediately below it, associate it with this account.
+          if(!phone){const nearby=items.filter(v=>Math.abs(v.y-dateItem.y)<=25&&phoneRe.test(v.text));if(nearby.length)phone=pdfPhone(nearby[0].text);}
+          const balanceCandidates=rowNums.filter(v=>v!==chosen && (balanceHead===null || Math.abs(center(v)-center(balanceHead))<Math.abs(center(chosen)-center(balanceHead))));
+          const balance=balanceCandidates.length?amountFromPdfText(balanceCandidates.sort((a,b)=>Math.abs(center(a)-(balanceHead?center(balanceHead):center(a)))-Math.abs(center(b)-(balanceHead?center(balanceHead):center(b))))[0].text):null;
+          rows.push({name,date,type,amount,balance,phone,page:pageNo}); usedY.push(dateItem.y);
+        }
+        if(onProgress&&(pageNo%5===0||pageNo===pdf.numPages))onProgress(pageNo,pdf.numPages,rows.length);
+      }
+      return {rows,pageCount:pdf.numPages};
+    }
+
+    function openPdfImportModal() {
+      if (currentPartyType !== "customer") {
+        showToast("PDF کے کسٹمرز درآمد کرنے کے لیے Customers منتخب کریں", true);
+        return;
+      }
+      FULL_PDF_IMPORT_ROWS = [];
+      FULL_PDF_IMPORT_FILE_NAME = "";
+      document.getElementById("full-pdf-file").value = "";
+      document.getElementById("pdf-import-preview").innerHTML = "";
+      document.getElementById("pdf-import-status").textContent = "ابھی PDF منتخب نہیں کی گئی۔";
+      const btn = document.getElementById("pdf-import-confirm");
+      btn.disabled = true; btn.classList.add("opacity-50");
+      openModal("pdf-import-modal");
+    }
+
+    async function handleFullPdfSelection(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("pdf-import-status");
+      const preview = document.getElementById("pdf-import-preview");
+      const btn = document.getElementById("pdf-import-confirm");
+      FULL_PDF_IMPORT_ROWS = [];
+      btn.disabled = true; btn.classList.add("opacity-50");
+      preview.innerHTML = "";
+      if (file.size > 80 * 1024 * 1024) { status.textContent = "یہ PDF بہت بڑی ہے (80 MB سے زیادہ)۔"; return; }
+      status.textContent = "PDF پڑھی جا رہی ہے، براہِ کرم انتظار کریں…";
+      try {
+        FULL_PDF_IMPORT_FILE_NAME = file.name;
+        const result = await parseFullLedgerPdf(file, (page,total,count) => {
+          status.textContent = `صفحہ ${page} / ${total} پڑھا جا چکا ہے — ${count.toLocaleString("en-US")} لین دین ملے۔`;
+        });
+        FULL_PDF_IMPORT_ROWS = result.rows;
+        const customers = new Set(result.rows.map(r => r.name.toLocaleLowerCase()));
+        const gotTotal = result.rows.filter(r=>r.type==="got").reduce((s,r)=>s+r.amount,0);
+        const gaveTotal = result.rows.filter(r=>r.type==="gave").reduce((s,r)=>s+r.amount,0);
+        status.textContent = `${result.pageCount} صفحات مکمل۔ ${result.rows.length.toLocaleString("en-US")} لین دین اور ${customers.size.toLocaleString("en-US")} مختلف نام ملے۔ You Got: ${gotTotal.toLocaleString("en-US")} روپے؛ You gave: ${gaveTotal.toLocaleString("en-US")} روپے۔`;
+        preview.innerHTML = result.rows.slice(0,12).map((r,i)=>`<div class="flex justify-between gap-2 border-b border-gray-100 dark:border-gray-700 py-1"><span>${i+1}. ${escapeHtml(r.name)} <small class="text-gray-400">${r.phone ? " · "+escapeHtml(r.phone)+" · " : " · "}${r.date}</small></span><strong>${r.type==="got"?"+":"−"}${r.amount.toLocaleString("en-US")}</strong></div>`).join("") + (result.rows.length>12?`<p class="text-center text-gray-500 py-2">مزید ${result.rows.length-12} اندراجات…</p>`:"");
+        if (!result.rows.length) throw new Error("اس PDF میں کوئی قابلِ مطالعہ لین دین نہیں ملا۔");
+        btn.disabled = false; btn.classList.remove("opacity-50");
+      } catch (err) {
+        FULL_PDF_IMPORT_ROWS = [];
+        status.textContent = "PDF پڑھنے میں مسئلہ: " + (err && err.message ? err.message : "نامعلوم خرابی");
+      }
+    }
+
+    function importFullPdfCustomers() {
+      const biz = getActiveBusiness();
+      if (!biz || !FULL_PDF_IMPORT_ROWS.length) return;
+      if (!Array.isArray(biz.parties)) biz.parties = [];
+      const colors = ["#FF7043", "#26A69A", "#5C6BC0", "#EC407A", "#AB47BC", "#29B6F6"];
+      let addedParties = 0, addedEntries = 0, skippedEntries = 0;
+      const partyByName = new Map();
+      biz.parties.filter(p => p.type === "customer").forEach(p => partyByName.set(cleanPdfText(p.name).toLocaleLowerCase(), p));
+      // Count legacy PDF-import rows once, before processing. This preserves old imported
+      // entries without accidentally suppressing legitimate repeated same-day transactions.
+      const legacyCounts = new Map();
+      biz.parties.filter(p => p.type === "customer").forEach(p => (p.transactions || []).forEach(tx => {
+        if (!(tx.item || "").startsWith("PDF Import") || !tx.date) return;
+        const k = [cleanPdfText(p.name).toLocaleLowerCase(), tx.date, tx.type, Number(tx.amount)].join("|");
+        legacyCounts.set(k, (legacyCounts.get(k) || 0) + 1);
+      }));
+      FULL_PDF_IMPORT_ROWS.forEach((row, index) => {
+        const normalizedName = cleanPdfText(row.name).toLocaleLowerCase();
+        let party = partyByName.get(normalizedName);
+        if (!party) {
+          party = {id:"p_pdf_"+Date.now()+"_"+index, type:"customer", name:row.name, phone:row.phone||"", color:colors[index%colors.length], transactions:[]};
+          biz.parties.unshift(party); partyByName.set(normalizedName, party); addedParties++;
+        }
+        if (row.phone && (!party.phone || !String(party.phone).trim())) party.phone = row.phone;
+        if (!Array.isArray(party.transactions)) party.transactions = [];
+        const stableKey = [row.date, normalizedName, row.type, row.amount, row.balance === null ? "" : row.balance].join("|");
+        const legacyKey = [normalizedName, row.date, row.type, row.amount].join("|");
+        if (party.transactions.some(tx => tx.pdfImportKey === stableKey)) { skippedEntries++; return; }
+        const oldCount = legacyCounts.get(legacyKey) || 0;
+        if (oldCount > 0) { legacyCounts.set(legacyKey, oldCount - 1); skippedEntries++; return; }
+        party.transactions.push({id:"tx_pdf_"+index+"_"+Date.now(), type:row.type, amount:row.amount,
+          item:"PDF Import - "+FULL_PDF_IMPORT_FILE_NAME, date:row.date, pdfImportKey:stableKey, synced:false});
+        addedEntries++;
+      });
+      closeModal("pdf-import-modal");
+      saveState(); updateSyncUI(); updateHeaderAndSummary(); renderPartyList(); renderCalendar();
+      showToast(`${addedParties} نئے کھاتے، ${addedEntries} لین دین شامل؛ ${skippedEntries} دہرے اندراج چھوڑ دیے گئے۔`);
+      FULL_PDF_IMPORT_ROWS = [];
+    }
+
+    // 14. ADD NEW CUSTOMER / SUPPLIER
+    function openAddPartyModal() {
+      editingPartyId = null;
+      document.getElementById("add-party-modal-title").textContent =
+        currentPartyType === "customer" ? I18N[state.lang].addNewCustomer : I18N[state.lang].addNewSupplier;
+      document.getElementById("new-party-name").value = "";
+      document.getElementById("new-party-phone").value = "";
+      document.getElementById("new-party-opening").value = "";
+      document.getElementById("new-party-opening").closest("div.grid").classList.remove("hidden");
+      openModal("add-party-modal");
+    }
+
+    function openEditPartyModal() {
+      const party = getActiveBusiness().parties.find(p => p.id === selectedPartyId);
+      if (!party) return;
+      editingPartyId = party.id;
+      document.getElementById("add-party-modal-title").textContent = state.lang === "ur" ? "کسٹمر کی معلومات تبدیل کریں" : "Edit Customer Details";
+      document.getElementById("new-party-name").value = party.name || "";
+      document.getElementById("new-party-phone").value = party.phone || "";
+      document.getElementById("new-party-opening").closest("div.grid").classList.add("hidden");
+      openModal("add-party-modal");
+    }
+
+    function saveNewParty(e) {
+      e.preventDefault();
+      const name = document.getElementById("new-party-name").value.trim();
+      const phone = document.getElementById("new-party-phone").value.trim();
+      const opening = Number(document.getElementById("new-party-opening").value || 0);
+      const openingType = document.getElementById("new-party-opening-type").value;
+
+      if (!name) { showToast(state.lang === "ur" ? "کسٹمر کا نام لکھیں" : "Enter customer name", true); return; }
+      if (editingPartyId) {
+        const party = getActiveBusiness().parties.find(p => p.id === editingPartyId);
+        if (!party) return;
+        party.name = name;
+        party.phone = phone;
+        party.updatedAt = new Date().toISOString();
+        saveState();
+        updateHeaderAndSummary();
+        renderPartyList();
+        closeModal("add-party-modal");
+        openPartyDetail(party.id);
+        showToast(state.lang === "ur" ? "کسٹمر کی معلومات تبدیل ہو گئیں" : "Customer details updated");
+        editingPartyId = null;
+        return;
+      }
+
+      const colors = ["#FF7043", "#26A69A", "#5C6BC0", "#EC407A", "#AB47BC", "#29B6F6"];
+      const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+      const transactions = [];
+      if (opening > 0) {
+        transactions.push({
+          id: "tx_" + Date.now(),
+          type: openingType,
+          amount: opening,
+          item: "Opening Balance",
+          date: TODAY_STR,
+          synced: false
+        });
+        if (!state.isOnline) state.pendingSyncCount++;
+      }
+
+      const newParty = {
+        id: "p_" + Date.now(),
+        type: currentPartyType,
+        name,
+        phone,
+        color: randomColor,
+        transactions
+      };
+
+      getActiveBusiness().parties.unshift(newParty);
+      saveState();
+      updateSyncUI();
+      updateHeaderAndSummary();
+      renderPartyList();
+      closeModal("add-party-modal");
+      showToast(state.lang === "ur" ? "نیا کھاتہ شامل ہو گیا" : "Party added successfully!");
+    }
+
+    // 15. PARTY LEDGER DETAIL & TRANSACTIONS
+    function openPartyDetail(partyId) {
+      selectedPartyId = partyId;
+      const biz = getActiveBusiness();
+      const party = (biz.parties || []).find(p => String(p.id) === String(partyId));
+      if (!party) {
+        showToast(state.lang === "ur" ? "یہ کھاتہ نہیں ملا؛ فہرست دوبارہ کھولیں" : "Party not found. Refresh the list.", true);
+        return;
+      }
+      if (!Array.isArray(party.transactions)) party.transactions = [];
+
+      const bal = calculatePartyBalance(party);
+      const absBal = Math.abs(bal);
+      const isGave = bal < 0;
+
+      document.getElementById("detail-avatar").textContent = party.name.charAt(0).toUpperCase();
+      document.getElementById("detail-avatar").style.backgroundColor = party.color || "#FF7043";
+      document.getElementById("detail-name").textContent = party.name;
+      document.getElementById("detail-phone").textContent = party.phone;
+
+      const balAmtEl = document.getElementById("detail-balance-amount");
+      const balTypeEl = document.getElementById("detail-balance-type");
+      balAmtEl.textContent = `PKR ${absBal.toLocaleString()}`;
+      balAmtEl.className = `text-lg font-extrabold ${isGave ? "text-khataGaveGreen" : "text-khataGotRed"}`;
+      balTypeEl.textContent = isGave ? I18N[state.lang].gaveWord : I18N[state.lang].gotWord;
+      balTypeEl.className = `text-xs font-bold ms-1 px-2 py-0.5 rounded ${isGave ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`;
+
+      const txList = document.getElementById("detail-transactions-list");
+      if (party.transactions.length === 0) {
+        txList.innerHTML = `<div class="text-center text-gray-400 text-xs py-8">No entries yet. Tap YOU GAVE or YOU GOT below.</div>`;
+      } else {
+        txList.innerHTML = [...party.transactions].reverse().map(tx => {
+          const isGot = tx.type === "got";
+          return `
+            <div class="bg-white dark:bg-gray-800 rounded-xl p-3 shadow-2xs border border-gray-100 dark:border-gray-700 flex items-center justify-between">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-xs text-gray-800 dark:text-gray-100">${escapeHtml(tx.item || (isGot ? "You Got" : "You Gave"))}</span>
+                  ${tx.synced
+                    ? '<i class="fa-solid fa-check-double text-[10px] text-green-500" title="Synced"></i>'
+                    : '<i class="fa-solid fa-clock text-[10px] text-amber-500" title="Queued Offline"></i>'}
+                </div>
+                <p class="text-[11px] text-gray-400 mt-0.5">${tx.date}</p>
+              </div>
+              <div class="text-end flex flex-col items-end gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${isGot ? "bg-red-50 dark:bg-red-950/50 text-khataGotRed" : "bg-green-50 dark:bg-green-950/50 text-khataGaveGreen"}">
+                  ${isGot ? "+" : "-"} PKR ${Number(tx.amount).toLocaleString()}
+                </span>
+                <button type="button" onclick="openEditTransaction('${tx.id}')" class="text-[11px] font-bold text-khataPurple dark:text-purple-300 px-2 py-1 rounded-md bg-purple-50 dark:bg-purple-950/40">
+                  <i class="fa-solid fa-pen me-1"></i>${state.lang === "ur" ? "ترمیم" : "Edit"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      openModal("party-detail-modal");
+    }
+
+    function openTransactionDatePicker() {
+      const dateInput = document.getElementById("tx-date-input");
+      if (!dateInput) return;
+      if (typeof dateInput.showPicker === "function") {
+        try { dateInput.showPicker(); return; } catch (err) { /* use focus fallback */ }
+      }
+      dateInput.focus();
+      dateInput.click();
+    }
+
+    function openTransactionEntryModal(type) {
+      const activeBiz = getActiveBusiness();
+      const activeParty = activeBiz && (activeBiz.parties || []).find(p => String(p.id) === String(selectedPartyId));
+      if (!activeParty) {
+        showToast(state.lang === "ur" ? "پہلے کسٹمر کا کھاتہ کھولیں" : "Open a customer ledger first", true);
+        return;
+      }
+      editingTransactionId = null;
+      pendingTxType = type;
+      document.getElementById("tx-modal-title").textContent = type === "got" ? (state.lang === "ur" ? "آپ نے لیے - GOT (+)" : "You Got - GOT (+)") : (state.lang === "ur" ? "آپ نے دیے - GAVE (-)" : "You Gave - GAVE (-)");
+      document.getElementById("tx-submit-btn").textContent = state.lang === "ur" ? "اندراج محفوظ کریں" : "Save Entry";
+      const titleEl = document.getElementById("tx-modal-title");
+      const btnEl = document.getElementById("tx-submit-btn");
+      if (type === "got") {
+        titleEl.textContent = state.lang === "ur" ? "آپ نے لیے - GOT (+)" : "You Got - GOT (+)";
+        titleEl.className = "font-extrabold text-lg text-khataGotRed";
+        btnEl.className = "w-full py-3.5 rounded-xl bg-khataGotRed text-white font-bold shadow-lg";
+      } else {
+        titleEl.textContent = state.lang === "ur" ? "آپ نے دیے - GAVE (-)" : "You Gave - GAVE (-)";
+        titleEl.className = "font-extrabold text-lg text-khataGaveGreen";
+        btnEl.className = "w-full py-3.5 rounded-xl bg-khataGaveGreen text-white font-bold shadow-lg";
+      }
+
+      document.getElementById("tx-amount-input").value = "";
+      document.getElementById("tx-item-input").value = "";
+      document.getElementById("tx-date-input").value = TODAY_STR;
+      document.getElementById("inline-calc-box").classList.add("hidden");
+      openModal("tx-entry-modal");
+    }
+
+    function openEditTransaction(transactionId) {
+      const party = getActiveBusiness().parties.find(p => p.id === selectedPartyId);
+      const tx = party && party.transactions.find(t => t.id === transactionId);
+      if (!tx) return;
+      editingTransactionId = transactionId;
+      pendingTxType = tx.type;
+      document.getElementById("tx-modal-title").textContent = state.lang === "ur" ? "ٹرانزیکشن تبدیل کریں" : "Edit Transaction";
+      document.getElementById("tx-submit-btn").textContent = state.lang === "ur" ? "تبدیلی محفوظ کریں" : "Save Changes";
+      document.getElementById("tx-amount-input").value = tx.amount;
+      document.getElementById("tx-item-input").value = tx.item || "";
+      document.getElementById("tx-date-input").value = tx.date || TODAY_STR;
+      document.getElementById("inline-calc-box").classList.add("hidden");
+      openModal("tx-entry-modal");
+    }
+
+    function saveTransactionEntry(e) {
+      e.preventDefault();
+      const amount = Number(document.getElementById("tx-amount-input").value);
+      const item = document.getElementById("tx-item-input").value.trim() || (pendingTxType === "got" ? "Payment Received" : "Udhaar Given");
+      const date = document.getElementById("tx-date-input").value || TODAY_STR;
+
+      if (!amount || amount <= 0) return;
+
+      const biz = getActiveBusiness();
+      const party = (biz.parties || []).find(p => String(p.id) === String(selectedPartyId));
+      if (!party) return;
+
+      if (editingTransactionId) {
+        const existingTx = party.transactions.find(t => t.id === editingTransactionId);
+        if (!existingTx) return;
+        existingTx.type = pendingTxType;
+        existingTx.amount = amount;
+        existingTx.item = item;
+        existingTx.date = date;
+        existingTx.synced = false;
+        existingTx.updatedAt = new Date().toISOString();
+      } else {
+        party.transactions.push({
+          id: "tx_" + Date.now(),
+          type: pendingTxType,
+          amount,
+          item,
+          date,
+          synced: false
+        });
+      }
+      editingTransactionId = null;
+      if (!state.isOnline) state.pendingSyncCount++;
+
+      saveState();
+      updateSyncUI();
+      updateHeaderAndSummary();
+      renderPartyList();
+      closeModal("tx-entry-modal");
+      openPartyDetail(selectedPartyId);
+      showToast(
+        state.isOnline
+          ? (state.lang === "ur" ? "اندراج محفوظ ہو گیا" : "Entry saved")
+          : (state.lang === "ur" ? "آف لائن محفوظ ہو گیا (انٹرنیٹ پر سنک ہوگا)" : "Saved offline! Will sync when online"),
+        !state.isOnline
+      );
+    }
+
+    function deleteCurrentParty() {
+      const biz = getActiveBusiness();
+      biz.parties = biz.parties.filter(p => p.id !== selectedPartyId);
+      saveState();
+      updateHeaderAndSummary();
+      renderPartyList();
+      closeModal("party-detail-modal");
+      showToast(state.lang === "ur" ? "کھاتہ حذف کر دیا گیا" : "Party removed");
+    }
+
+    // Inline Calculator inside Entry Modal
+    function toggleInlineCalc() {
+      document.getElementById("inline-calc-box").classList.toggle("hidden");
+    }
+
+    function applyInlineCalc() {
+      const expr = document.getElementById("inline-calc-expr").value.replace(/[^0-9+\-*/.()]/g, "");
+      try {
+        const res = evaluateCalculatorExpression(expr);
+        if (!isNaN(res) && isFinite(res)) {
+          document.getElementById("tx-amount-input").value = Math.round(res * 100) / 100;
+          document.getElementById("inline-calc-box").classList.add("hidden");
+        }
+      } catch (e) {
+        showToast("Invalid calculation", true);
+      }
+    }
+
+    // 16. WHATSAPP & SMS REMINDERS
+    function buildReminderMessage() {
+      const biz = getActiveBusiness();
+      const party = (biz.parties || []).find(p => String(p.id) === String(selectedPartyId));
+      if (!party) return { phone: "", text: "" };
+      const bal = calculatePartyBalance(party);
+      const absBal = Math.abs(bal);
+      const statusText = bal >= 0 ? "GOT / بقایا لینا ہے" : "GAVE / بقایا دینا ہے";
+
+      const msg = state.lang === "ur"
+        ? `السلام علیکم ${party.name}،\n${biz.name} کی طرف سے آپ کے کھاتے کی تفصیل:\nکل بیلنس: PKR ${absBal.toLocaleString()} (${statusText})\nبراہ کرم جلد ادائیگی کریں۔ شکریہ!`
+        : `Assalam-o-Alaikum ${party.name},\nKhata Statement from ${biz.name}:\nNet Balance: PKR ${absBal.toLocaleString()} (${statusText}).\nThank you!`;
+
+      // Format Pakistani mobile number for WhatsApp (03xx -> 923xx)
+      let cleanPhone = party.phone.replace(/\D/g, "");
+      if (cleanPhone.startsWith("03")) {
+        cleanPhone = "92" + cleanPhone.slice(1);
+      }
+      return { phone: cleanPhone, rawPhone: party.phone, text: msg };
+    }
+
+    function sendWhatsAppReminder() {
+      const { phone, text } = buildReminderMessage();
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank");
+    }
+
+    function sendSmsReminder() {
+      const { rawPhone, text } = buildReminderMessage();
+
+      // Opens the phone's SMS app; the user reviews and presses Send there.
+      const phone = String(rawPhone || "").replace(/[^0-9+]/g, "");
+      if (!phone) {
+        showToast(
+          state.lang === "ur"
+            ? "اس کسٹمر کا موبائل نمبر درج نہیں؛ پہلے کسٹمر کی معلومات میں نمبر شامل کریں۔"
+            : "No mobile number saved. Add the customer's phone number first.",
+          true
+        );
+        return;
+      }
+      if (!text) {
+        showToast(state.lang === "ur" ? "کھاتے کی تفصیل نہیں ملی" : "Could not prepare the reminder.", true);
+        return;
+      }
+
+      // Use an anchor click because window.open() is often blocked on mobile.
+      const smsUrl = `sms:${phone}?body=${encodeURIComponent(text)}`;
+      const smsLink = document.createElement("a");
+      smsLink.href = smsUrl;
+      smsLink.style.display = "none";
+      document.body.appendChild(smsLink);
+      smsLink.click();
+      smsLink.remove();
+    }
+
+    // 17. REPORTS (DAILY, MONTHLY, YEARLY, TOP CUSTOMERS, TOP ITEMS, CSV & PRINT)
+    function openReportsModal() {
+      openModal("reports-modal");
+      setReportPeriod("all");
+    }
+
+    function setReportPeriod(period) {
+      reportPeriod = period;
+      ["daily", "monthly", "yearly", "all"].forEach(p => {
+        const btn = document.getElementById(`rep-tab-${p}`);
+        btn.className = p === period
+          ? "py-1.5 rounded-lg text-xs font-bold bg-khataPurple text-white"
+          : "py-1.5 rounded-lg text-xs font-semibold text-gray-600 dark:text-gray-300";
+      });
+      renderReportData();
+    }
+
+    function filterDateByPeriod(dateStr) {
+      if (reportPeriod === "all") return true;
+      const now = new Date();
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return true;
+      if (reportPeriod === "daily") {
+        return dateStr === TODAY_STR;
+      }
+      if (reportPeriod === "monthly") {
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      }
+      if (reportPeriod === "yearly") {
+        return d.getFullYear() === now.getFullYear();
+      }
+      return true;
+    }
+
+    function renderReportData() {
+      const biz = getActiveBusiness();
+      document.getElementById("rep-shop-title").textContent = `${biz.name} - Khata Report`;
+      document.getElementById("rep-period-subtitle").textContent = `Period: ${reportPeriod.toUpperCase()} • ${TODAY_STR}`;
+
+      const customers = biz.parties.filter(p => p.type === "customer");
+      document.getElementById("rep-customer-count-badge").textContent =
+        `${I18N[state.lang].totalCustomersText}: ${customers.length}`;
+
+      let periodGot = 0;
+      let periodGave = 0;
+      const itemMap = {};
+      const allEntries = [];
+
+      biz.parties.forEach(party => {
+        party.transactions.forEach(tx => {
+          if (!filterDateByPeriod(tx.date)) return;
+          const amt = Number(tx.amount || 0);
+          if (tx.type === "got") periodGot += amt;
+          else periodGave += amt;
+
+          const itemName = (tx.item || "General").trim();
+          if (!itemMap[itemName]) itemMap[itemName] = { count: 0, total: 0 };
+          itemMap[itemName].count += 1;
+          itemMap[itemName].total += amt;
+
+          allEntries.push({
+            partyName: party.name,
+            ...tx
+          });
+        });
+      });
+
+      document.getElementById("rep-total-got").textContent = `PKR ${periodGot.toLocaleString()}`;
+      document.getElementById("rep-total-gave").textContent = `PKR ${periodGave.toLocaleString()}`;
+      const net = periodGot - periodGave;
+      document.getElementById("rep-net-bal").textContent = `PKR ${net.toLocaleString()}`;
+
+      // Top Udhaar Customers
+      const sortedCustomers = [...customers]
+        .map(c => ({ name: c.name, phone: c.phone, bal: calculatePartyBalance(c) }))
+        .sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal))
+        .slice(0, 5);
+
+      document.getElementById("rep-top-customers").innerHTML = sortedCustomers.map((c, idx) => `
+        <div class="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700 last:border-0">
+          <div class="flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-purple-100 dark:bg-purple-900 text-khataPurple dark:text-purple-200 font-bold text-[10px] flex items-center justify-center">${idx + 1}</span>
+            <span class="font-semibold">${escapeHtml(c.name)}</span>
+          </div>
+          <span class="font-bold ${c.bal >= 0 ? 'text-khataGotRed' : 'text-khataGaveGreen'}">PKR ${Math.abs(c.bal).toLocaleString()}</span>
+        </div>
+      `).join("") || `<p class="text-gray-400">No customer data</p>`;
+
+      // Top Selling Items
+      const sortedItems = Object.entries(itemMap)
+        .sort((a, b) => b[1].total - a[1].total)
+        .slice(0, 5);
+
+      document.getElementById("rep-top-items").innerHTML = sortedItems.map(([name, info]) => `
+        <div class="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700 last:border-0">
+          <div>
+            <span class="font-semibold">${escapeHtml(name)}</span>
+            <span class="text-gray-400 ms-1">(${info.count}x)</span>
+          </div>
+          <span class="font-bold text-gray-800 dark:text-gray-200">PKR ${info.total.toLocaleString()}</span>
+        </div>
+      `).join("") || `<p class="text-gray-400">No items recorded</p>`;
+
+      // Statement Entries
+      document.getElementById("rep-entries-list").innerHTML = allEntries.slice().reverse().map(e => `
+        <div class="flex items-center justify-between py-1.5 border-b border-gray-100 dark:border-gray-700 last:border-0">
+          <div>
+            <p class="font-bold">${escapeHtml(e.partyName)} <span class="font-normal text-gray-400">• ${escapeHtml(e.item)}</span></p>
+            <p class="text-[10px] text-gray-400">${e.date}</p>
+          </div>
+          <span class="font-bold ${e.type === 'got' ? 'text-khataGotRed' : 'text-khataGaveGreen'}">
+            ${e.type === 'got' ? '+' : '-'} PKR ${Number(e.amount).toLocaleString()}
+          </span>
+        </div>
+      `).join("") || `<p class="text-gray-400">No transactions in this period</p>`;
+    }
+
+    function downloadReportCSV() {
+      const biz = getActiveBusiness();
+      let csv = "Party Name,Phone,Type,Date,Item,Entry Type,Amount (PKR)\n";
+      biz.parties.forEach(p => {
+        p.transactions.forEach(t => {
+          csv += `"${p.name}","${p.phone}","${p.type}","${t.date}","${t.item}","${t.type.toUpperCase()}",${t.amount}\n`;
+        });
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${biz.name.replace(/\s+/g, "_")}_Khata_Report.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV Report Downloaded!");
+    }
+
+    // 18. MULTIPLE KHATAS / BUSINESS SWITCHER
+    function renderBusinessList() {
+      const list = document.getElementById("business-list");
+      list.innerHTML = state.businesses.map(b => {
+        const isActive = b.id === state.activeBusinessId;
+        return `
+          <div onclick="switchBusiness('${b.id}')"
+            class="p-3.5 rounded-2xl border ${isActive ? 'border-khataPurple bg-purple-50 dark:bg-purple-950/40' : 'border-gray-200 dark:border-gray-700'} flex items-center justify-between cursor-pointer">
+            <div class="flex items-center gap-3">
+              <img src="${b.avatar}" class="w-10 h-10 rounded-full object-cover" alt="Biz">
+              <div>
+                <p class="font-bold text-sm">${escapeHtml(b.name)}</p>
+                <p class="text-xs text-gray-400">${b.parties.length} Parties</p>
+              </div>
+            </div>
+            ${isActive ? '<i class="fa-solid fa-circle-check text-khataPurple text-lg"></i>' : ''}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function switchBusiness(bizId) {
+      state.activeBusinessId = bizId;
+      saveState();
+      updateHeaderAndSummary();
+      renderPartyList();
+      renderCashbook();
+      closeModal("business-modal");
+      showToast(`Switched to ${getActiveBusiness().name}`);
+    }
+
+    function createNewBusiness(e) {
+      e.preventDefault();
+      const name = document.getElementById("new-business-name").value.trim();
+      if (!name) return;
+      const initials = name.slice(0, 2).toUpperCase();
+      const newBiz = {
+        id: "biz_" + Date.now(),
+        name,
+        owner: getActiveBusiness().owner,
+        phone: state.userPhone,
+        address: "",
+        avatar: `https://placehold.co/100x100/D81B60/FFFFFF?text=${encodeURIComponent(initials)}`,
+        parties: [],
+        cashbook: []
+      };
+      state.businesses.push(newBiz);
+      state.activeBusinessId = newBiz.id;
+      document.getElementById("new-business-name").value = "";
+      saveState();
+      updateHeaderAndSummary();
+      renderPartyList();
+      renderCashbook();
+      closeModal("business-modal");
+      showToast(`Created Khata: ${name}`);
+    }
+
+    // 19. SHOP PROFILE
+    function populateShopProfileForm() {
+      const biz = getActiveBusiness();
+      document.getElementById("prof-shop-name").value = biz.name || "";
+      document.getElementById("prof-owner-name").value = biz.owner || "";
+      document.getElementById("prof-shop-phone").value = biz.phone || state.userPhone || "";
+      document.getElementById("prof-shop-address").value = biz.address || "";
+    }
+
+    function saveShopProfile(e) {
+      e.preventDefault();
+      const biz = getActiveBusiness();
+      biz.name = document.getElementById("prof-shop-name").value.trim() || biz.name;
+      biz.owner = document.getElementById("prof-owner-name").value.trim();
+      biz.phone = document.getElementById("prof-shop-phone").value.trim();
+      biz.address = document.getElementById("prof-shop-address").value.trim();
+      saveState();
+      updateHeaderAndSummary();
+      closeModal("shop-profile-modal");
+      showToast(state.lang === "ur" ? "دکان کی پروفائل محفوظ ہو گئی" : "Shop Profile Updated!");
+    }
+
+    // 20. DATA BACKUP & RESTORE
+    function exportFullBackup() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Udhaar_Khata_Backup_${TODAY_STR}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(state.lang === "ur" ? "بیک اپ فائل ڈاؤن لوڈ ہو گئی" : "Backup JSON Exported!");
+    }
+
+    function importBackupFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed && Array.isArray(parsed.businesses)) {
+            state = parsed;
+            saveState();
+            updateHeaderAndSummary();
+            renderPartyList();
+            renderCashbook();
+            showToast(state.lang === "ur" ? "ڈیٹا کامیابی سے بحال ہو گیا" : "Backup Restored Successfully!");
+          } else {
+            showToast("Invalid backup file", true);
+          }
+        } catch (err) {
+          showToast("Failed to read backup file", true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // 21. CASHBOOK & BUILT-IN CALCULATOR
+    function renderCashbook() {
+      const biz = getActiveBusiness();
+      let cashIn = 0;
+      let cashOut = 0;
+      (biz.cashbook || []).forEach(c => {
+        if (c.type === "in") cashIn += Number(c.amount || 0);
+        else cashOut += Number(c.amount || 0);
+      });
+
+      document.getElementById("cb-cash-in").textContent = `PKR ${cashIn.toLocaleString()}`;
+      document.getElementById("cb-cash-out").textContent = `PKR ${cashOut.toLocaleString()}`;
+      document.getElementById("cb-net-cash").textContent = `PKR ${(cashIn - cashOut).toLocaleString()}`;
+
+      const list = document.getElementById("cashbook-list");
+      list.innerHTML = (biz.cashbook || []).slice().reverse().map(item => `
+        <div class="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-700 last:border-0">
+          <div>
+            <p class="font-semibold text-gray-800 dark:text-gray-100">${escapeHtml(item.note)}</p>
+            <p class="text-[10px] text-gray-400">${item.date}</p>
+          </div>
+          <span class="font-bold ${item.type === 'in' ? 'text-khataGaveGreen' : 'text-khataGotRed'}">
+            ${item.type === 'in' ? '+' : '-'} PKR ${Number(item.amount).toLocaleString()}
+          </span>
+        </div>
+      `).join("") || `<p class="text-gray-400 text-center py-4">No cashbook entries</p>`;
+    }
+
+    function openCashEntryModal(type) {
+      pendingCashType = type;
+      document.getElementById("cash-modal-title").textContent = type === "in" ? "Cash In (+)" : "Cash Out (-)";
+      document.getElementById("cb-amount-input").value = "";
+      document.getElementById("cb-note-input").value = "";
+      openModal("cash-entry-modal");
+    }
+
+    function saveCashbookEntry(e) {
+      e.preventDefault();
+      const amount = Number(document.getElementById("cb-amount-input").value);
+      const note = document.getElementById("cb-note-input").value.trim();
+      if (!amount || amount <= 0) return;
+
+      const biz = getActiveBusiness();
+      if (!biz.cashbook) biz.cashbook = [];
+      biz.cashbook.push({
+        id: "cb_" + Date.now(),
+        type: pendingCashType,
+        amount,
+        note,
+        date: TODAY_STR
+      });
+      saveState();
+      renderCashbook();
+      closeModal("cash-entry-modal");
+      showToast("Cashbook entry saved!");
+    }
+
+    // Safe arithmetic parser: supports numbers, + - * / %, decimals and parentheses; no code execution.
+    function evaluateCalculatorExpression(input) {
+      const tokens = String(input).match(/\d+(?:\.\d+)?|[()+\-*/%]/g) || [];
+      if (tokens.join("") !== String(input).replace(/\s+/g, "")) throw new Error("Invalid expression");
+      let i = 0;
+      function factor() {
+        const t = tokens[i++];
+        if (t === "+") return factor();
+        if (t === "-") return -factor();
+        if (t === "(") { const v = expression(); if (tokens[i++] !== ")") throw new Error("Missing )"); return v; }
+        const n = Number(t); if (!Number.isFinite(n)) throw new Error("Invalid number"); return n;
+      }
+      function term() {
+        let v = factor();
+        while (["*", "/", "%"].includes(tokens[i])) {
+          const op = tokens[i++], rhs = factor();
+          if (op === "*") v *= rhs;
+          else if (op === "/") { if (rhs === 0) throw new Error("Division by zero"); v /= rhs; }
+          else v %= rhs;
+        }
+        return v;
+      }
+      function expression() {
+        let v = term();
+        while (["+", "-"].includes(tokens[i])) { const op = tokens[i++], rhs = term(); v = op === "+" ? v + rhs : v - rhs; }
+        return v;
+      }
+      const result = expression();
+      if (i !== tokens.length || !Number.isFinite(result)) throw new Error("Invalid expression");
+      return result;
+    }
+
+    // Standalone Calculator Logic
+    function calcInput(val) {
+      const display = document.getElementById("calc-display");
+      const history = document.getElementById("calc-history");
+
+      if (val === "C") {
+        calcExpression = "";
+        display.textContent = "0";
+        history.textContent = "0";
+        return;
+      }
+      if (val === "DEL") {
+        calcExpression = calcExpression.slice(0, -1);
+        display.textContent = calcExpression || "0";
+        return;
+      }
+      if (val === "=") {
+        try {
+          const result = evaluateCalculatorExpression(calcExpression);
+          history.textContent = calcExpression + " =";
+          calcExpression = String(Math.round(result * 100) / 100);
+          display.textContent = calcExpression;
+        } catch (e) {
+          display.textContent = "Error";
+          calcExpression = "";
+        }
+        return;
+      }
+      calcExpression += val;
+      display.textContent = calcExpression;
+    }
+
+    function copyCalcResult() {
+      const text = document.getElementById("calc-display").textContent;
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      showToast(`Copied: ${text}`);
+    }
+
+    // 22. MAIN BOTTOM NAVIGATION & MODAL HELPERS
+    function switchMainTab(tab) {
+      ["parties", "cashbook", "calendar", "more"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add("hidden");
+        const navBtn = document.getElementById(`nav-${t}`);
+        navBtn.className = "flex flex-col items-center gap-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 font-medium";
+      });
+
+      document.getElementById(`view-${tab}`).classList.remove("hidden");
+      const activeBtn = document.getElementById(`nav-${tab}`);
+      activeBtn.className = "flex flex-col items-center gap-0.5 text-khataPurple dark:text-purple-400 font-bold";
+
+      const fab = document.getElementById("fab-add-party");
+      if (tab === "parties") fab.classList.remove("hidden");
+      else fab.classList.add("hidden");
+      if (tab === "calendar") renderCalendar();
+    }
+
+    function calendarDateKey(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    }
+
+    function getCalendarEntries(dateKey) {
+      const biz = getActiveBusiness();
+      const entries = [];
+      (biz.parties || []).forEach(party => (party.transactions || []).forEach(tx => {
+        if (tx.date === dateKey) entries.push({ ...tx, partyId: party.id, partyName: party.name, partyType: party.type || "customer" });
+      }));
+      return entries.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    }
+
+    function renderCalendar() {
+      const lang = state.lang === "ur" ? "ur-PK" : "en-US";
+      const year = calendarMonth.getFullYear();
+      const month = calendarMonth.getMonth();
+      document.getElementById("calendar-month-title").textContent = calendarMonth.toLocaleDateString(lang, { month: "long", year: "numeric" });
+      const weekdayNames = state.lang === "ur"
+        ? ["اتوار", "پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ"]
+        : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      document.getElementById("calendar-weekdays").innerHTML = weekdayNames.map(d => `<div class="py-1">${d}</div>`).join("");
+
+      const firstWeekday = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayKey = localCalendarTodayKey();
+      let cells = "";
+      for (let i = 0; i < firstWeekday; i++) cells += '<div class="h-10"></div>';
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = calendarDateKey(year, month, day);
+        const hasEntries = getCalendarEntries(key).length > 0;
+        const selected = key === calendarSelectedDate;
+        const isToday = key === todayKey;
+        cells += `<button type="button" onclick="selectCalendarDate('${key}')" class="relative h-10 rounded-xl flex flex-col items-center justify-center text-xs font-semibold ${selected ? 'bg-khataPurple text-white' : 'hover:bg-purple-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200'} ${isToday && !selected ? 'ring-1 ring-khataPurple' : ''}">
+          <span>${day}</span>${hasEntries ? `<i class="w-1.5 h-1.5 rounded-full ${selected ? 'bg-white' : 'bg-khataPurple'} mt-0.5"></i>` : '<span class="h-1.5 mt-0.5"></span>'}
+        </button>`;
+      }
+      document.getElementById("calendar-days").innerHTML = cells;
+      renderCalendarEntries();
+    }
+
+    function selectCalendarDate(dateKey) {
+      calendarSelectedDate = dateKey;
+      renderCalendar();
+    }
+
+    function changeCalendarMonth(delta) {
+      calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + delta, 1);
+      const maxDay = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0).getDate();
+      const selectedDay = Math.min(Number(calendarSelectedDate.slice(8, 10)), maxDay);
+      calendarSelectedDate = calendarDateKey(calendarMonth.getFullYear(), calendarMonth.getMonth(), selectedDay);
+      renderCalendar();
+    }
+
+    function goCalendarToday() {
+      const now = new Date();
+      calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      calendarSelectedDate = calendarDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+      renderCalendar();
+    }
+
+    function renderCalendarEntries() {
+      const lang = state.lang === "ur" ? "ur-PK" : "en-US";
+      const date = new Date(`${calendarSelectedDate}T12:00:00`);
+      document.getElementById("calendar-selected-title").textContent = date.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const entries = getCalendarEntries(calendarSelectedDate);
+      document.getElementById("calendar-entry-count").textContent = `${entries.length} ${I18N[state.lang].calendarEntries}`;
+      const list = document.getElementById("calendar-entry-list");
+      if (!entries.length) {
+        list.innerHTML = `<p class="text-xs text-gray-400 text-center py-5">${I18N[state.lang].noCalendarEntries}</p>`;
+        return;
+      }
+      list.innerHTML = entries.map(entry => {
+        const isGot = entry.type === "got";
+        const safePartyId = String(entry.partyId).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const safeTxId = String(entry.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `<div class="w-full flex items-center gap-2 p-2.5 rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700">
+          <button type="button" onclick="openCalendarParty('${safePartyId}')" class="min-w-0 flex-1 text-start">
+            <span class="block text-xs font-bold truncate text-gray-800 dark:text-gray-100">${escapeHtml(entry.partyName)}</span>
+            <span class="block text-[10px] text-gray-500 truncate">${escapeHtml(entry.item || (isGot ? "You Got" : "You Gave"))}</span>
+            <span class="block text-[10px] text-gray-400">${escapeHtml(entry.date || "")}</span>
+          </button>
+          <span class="shrink-0 text-xs font-extrabold ${isGot ? 'text-khataGotRed' : 'text-khataGaveGreen'}">${isGot ? '+' : '-'} PKR ${Number(entry.amount || 0).toLocaleString()}</span>
+          <button type="button" onclick="openCalendarTransaction('${safePartyId}','${safeTxId}')" aria-label="Edit transaction" title="Edit transaction" class="shrink-0 w-9 h-9 rounded-lg bg-purple-100 dark:bg-purple-900 text-khataPurple dark:text-purple-200">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+        </div>`;
+      }).join("");
+    }
+
+    function openCalendarTransaction(partyId, transactionId) {
+      selectedPartyId = partyId;
+      openCalendarParty(partyId);
+      openEditTransaction(transactionId);
+    }
+
+    function openCalendarParty(partyId) {
+      switchMainTab("parties");
+      openPartyDetail(partyId);
+    }
+
+    function openModal(id) {
+      if (id === "business-modal") renderBusinessList();
+      if (id === "shop-profile-modal") populateShopProfileForm();
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
